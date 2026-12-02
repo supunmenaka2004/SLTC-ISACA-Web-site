@@ -1,4 +1,4 @@
-import { getDbRevision, subscribeDbRevision } from "@/server/db";
+import { getDbRevisionAsync, getStorageMode, subscribeDbRevision } from "@/server/db";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -6,10 +6,13 @@ export const revalidate = 0;
 export async function GET(request: Request) {
   const encoder = new TextEncoder();
   let cleanup = () => {};
+  let lastSentRevision = 0;
 
   const stream = new ReadableStream({
-    start(controller) {
+    async start(controller) {
       const sendRevision = (revision: number) => {
+        if (revision <= lastSentRevision) return;
+        lastSentRevision = revision;
         try {
           controller.enqueue(encoder.encode(`data: ${JSON.stringify({ revision })}\n\n`));
         } catch {
@@ -17,12 +20,22 @@ export async function GET(request: Request) {
         }
       };
 
-      // Send initial revision immediately on connect
-      sendRevision(getDbRevision());
+      const initialRev = await getDbRevisionAsync();
+      sendRevision(initialRev);
 
       const unsubscribe = subscribeDbRevision((revision) => {
         sendRevision(revision);
       });
+
+      const isKv = getStorageMode() === "upstash-kv";
+      const kvPollInterval = isKv
+        ? setInterval(async () => {
+            try {
+              const rev = await getDbRevisionAsync();
+              sendRevision(rev);
+            } catch {}
+          }, 3000)
+        : null;
 
       const heartbeat = setInterval(() => {
         try {
@@ -34,6 +47,7 @@ export async function GET(request: Request) {
 
       cleanup = () => {
         unsubscribe();
+        if (kvPollInterval) clearInterval(kvPollInterval);
         clearInterval(heartbeat);
         try {
           controller.close();

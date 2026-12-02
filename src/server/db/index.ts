@@ -437,7 +437,7 @@ async function writeAtomicFile(dir: string, targetFile: string, tmpFile: string,
 export async function getDb(): Promise<AppDatabase> {
   if (getKvConfig()) {
     const remoteRev = await getDbRevisionAsync();
-    if (memoryDb && (!memoryDb.revision || memoryDb.revision >= remoteRev)) {
+    if (memoryDb && typeof memoryDb.revision === "number" && memoryDb.revision >= remoteRev) {
       return memoryDb;
     }
 

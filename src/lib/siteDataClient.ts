@@ -22,8 +22,28 @@ let lastFetchTime = 0;
 let inFlightPromise: Promise<PublicSiteData | null> | null = null;
 let latestRequestId = 0;
 let liveSyncStarted = false;
-let sseHealthy = false;
+let checkInFlight = false;
+const SYNC_CHANNEL_NAME = "sltc_isaca_live_sync";
+const SYNC_STORAGE_KEY = "sltc_isaca_live_sync_ts";
 const listeners = new Set<(data: PublicSiteData) => void>();
+
+/**
+ * Notifies any open public website tabs in the same browser immediately when Admin saves changes.
+ */
+export function broadcastSiteDataUpdate(): void {
+  if (typeof window === "undefined") return;
+  const ts = Date.now();
+  try {
+    if (typeof BroadcastChannel !== "undefined") {
+      const channel = new BroadcastChannel(SYNC_CHANNEL_NAME);
+      channel.postMessage({ type: "site-updated", ts });
+      channel.close();
+    }
+  } catch {}
+  try {
+    window.localStorage.setItem(SYNC_STORAGE_KEY, String(ts));
+  } catch {}
+}
 
 function preloadImages(data: PublicSiteData) {
   if (typeof window === "undefined") return;
@@ -109,32 +129,53 @@ export async function getPublicSiteData(forceRefresh = false): Promise<PublicSit
 }
 
 async function checkRevisionAndRefresh() {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || checkInFlight) return;
+  checkInFlight = true;
   try {
     const res = await fetch(`/api/public/site-data?check=1&t=${Date.now()}`, {
       cache: "no-store",
     });
     if (!res.ok) return;
     const data = await res.json();
-    if (typeof data.revision === "number" && data.revision !== currentRevision) {
-      await getPublicSiteData(true);
+    if (typeof data.revision === "number") {
+      if (currentRevision === null) {
+        currentRevision = data.revision;
+      } else if (data.revision !== currentRevision) {
+        await getPublicSiteData(true);
+      }
     }
-  } catch {}
+  } catch {} finally {
+    checkInFlight = false;
+  }
 }
 
 export function startLiveSync() {
   if (typeof window === "undefined" || liveSyncStarted) return;
   liveSyncStarted = true;
 
-  // 1. Real-time Server-Sent Events stream for instant updates without reload
+  // 1. Instant zero-delay same-browser sync when Admin saves in another tab
+  if (typeof BroadcastChannel !== "undefined") {
+    try {
+      const channel = new BroadcastChannel(SYNC_CHANNEL_NAME);
+      channel.onmessage = (event) => {
+        if (event?.data?.type === "site-updated") {
+          getPublicSiteData(true).catch(() => {});
+        }
+      };
+    } catch {}
+  }
+
+  window.addEventListener("storage", (event) => {
+    if (event.key === SYNC_STORAGE_KEY && event.newValue) {
+      getPublicSiteData(true).catch(() => {});
+    }
+  });
+
+  // 2. Real-time Server-Sent Events stream (instant on single-node servers & KV polling)
   if (typeof EventSource !== "undefined") {
     try {
       const eventSource = new EventSource("/api/public/events");
-      eventSource.onopen = () => {
-        sseHealthy = true;
-      };
       eventSource.onmessage = (event) => {
-        sseHealthy = true;
         try {
           const parsed = JSON.parse(event.data);
           if (typeof parsed.revision === "number") {
@@ -146,15 +187,10 @@ export function startLiveSync() {
           }
         } catch {}
       };
-      eventSource.onerror = () => {
-        sseHealthy = false;
-      };
-    } catch {
-      sseHealthy = false;
-    }
+    } catch {}
   }
 
-  // 2. Refresh immediately when returning to the tab or focusing the window
+  // 3. Refresh immediately when returning to the tab or focusing the window
   const handleVisibilityOrFocus = () => {
     if (document.visibilityState === "visible") {
       checkRevisionAndRefresh();
@@ -163,12 +199,12 @@ export function startLiveSync() {
   window.addEventListener("focus", handleVisibilityOrFocus);
   document.addEventListener("visibilitychange", handleVisibilityOrFocus);
 
-  // 3. Lightweight fallback check if SSE is temporarily unavailable
+  // 4. Active cross-lambda polling for Vercel serverless (runs even when SSE is open because Lambdas don't share RAM)
   window.setInterval(() => {
-    if (!sseHealthy && document.visibilityState === "visible") {
+    if (document.visibilityState === "visible") {
       checkRevisionAndRefresh();
     }
-  }, 3000);
+  }, 2500);
 }
 
 export function subscribeSiteData(callback: (data: PublicSiteData) => void): () => void {

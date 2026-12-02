@@ -26,6 +26,7 @@ import {
   Info,
 } from "lucide-react";
 import IsacaFullLogo from "@/components/IsacaFullLogo";
+import { broadcastSiteDataUpdate } from "@/lib/siteDataClient";
 
 export interface UserSession {
   id: string;
@@ -129,6 +130,33 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     }
     fetchCounts();
   }, [session, pathname]);
+
+  // Notify open public tabs immediately whenever any Admin save/mutation succeeds
+  useEffect(() => {
+    if (!session || typeof window === "undefined") return;
+    const originalFetch = window.fetch.bind(window);
+
+    window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+      const response = await originalFetch(input, init);
+      try {
+        const url =
+          typeof input === "string"
+            ? input
+            : input instanceof URL
+            ? input.pathname
+            : input.url;
+        const method = (init?.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
+        if (response.ok && url.includes("/api/admin/") && ["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+          broadcastSiteDataUpdate();
+        }
+      } catch {}
+      return response;
+    };
+
+    return () => {
+      window.fetch = originalFetch;
+    };
+  }, [session]);
 
   const handleLogout = async () => {
     try {
