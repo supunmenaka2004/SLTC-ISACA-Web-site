@@ -50,17 +50,6 @@ export const executiveMembers: TeamMember[] = [
     },
   },
   {
-    id: "asst-sec-1",
-    name: "Maneesha Rathnayake",
-    role: "Assistant Secretary",
-    image: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80",
-    description: "Assisting operational workflows, member onboarding, and official meeting documentations.",
-    socialLinks: {
-      linkedin: "https://linkedin.com",
-      instagram: "https://instagram.com",
-    },
-  },
-  {
     id: "treas-1",
     name: "Nethmi Silva",
     role: "Treasurer",
