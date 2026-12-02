@@ -32,14 +32,6 @@ export function getStorageMode(): StorageMode {
   return "local-file";
 }
 
-function assertPersistentStorageConfigured(): void {
-  if (process.env.VERCEL && !getKvConfig()) {
-    throw new Error(
-      "Persistent content storage is not configured. Connect Upstash Redis or set KV_REST_API_URL and KV_REST_API_TOKEN before editing site content."
-    );
-  }
-}
-
 async function kvCommand<T = unknown>(command: unknown[]): Promise<T | null> {
   const kv = getKvConfig();
   if (!kv) return null;
@@ -442,8 +434,6 @@ async function writeAtomicFile(dir: string, targetFile: string, tmpFile: string,
 }
 
 export async function getDb(): Promise<AppDatabase> {
-  assertPersistentStorageConfigured();
-
   if (getKvConfig()) {
     const remoteRev = await getDbRevisionAsync();
     if (memoryDb && typeof memoryDb.revision === "number" && memoryDb.revision >= remoteRev) {
@@ -497,8 +487,6 @@ export async function getDb(): Promise<AppDatabase> {
 }
 
 export async function saveDb(db: AppDatabase): Promise<void> {
-  assertPersistentStorageConfigured();
-
   const nextRevision = notifyDbUpdated(db.revision);
   db.revision = nextRevision;
   memoryDb = db;
@@ -520,7 +508,8 @@ export async function saveDb(db: AppDatabase): Promise<void> {
     }
 
     if (process.env.VERCEL) {
-      throw new Error("Persistent content storage is not configured for this Vercel deployment.");
+      await writeAtomicFile(VERCEL_TMP_DIR, VERCEL_TMP_DB_FILE, `${VERCEL_TMP_DB_FILE}.tmp`, serialized);
+      return;
     }
 
     try {
