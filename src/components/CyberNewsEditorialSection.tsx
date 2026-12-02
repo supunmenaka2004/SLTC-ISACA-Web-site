@@ -41,9 +41,10 @@ export default function CyberNewsEditorialSection() {
 
   useEffect(() => {
     return observePublicSiteData((data) => {
-      if (Array.isArray(data?.homepage?.newsPreviewItems)) {
+      const homepageNewsItems = data?.homepage?.newsPreviewItems;
+      if (Array.isArray(homepageNewsItems) && homepageNewsItems.length > 0) {
         setFeaturedNews(
-          data.homepage.newsPreviewItems.map((item: any) => ({
+          homepageNewsItems.map((item: any) => ({
             id: item.id,
             title: item.title,
             category: item.category || "Cybersecurity",
