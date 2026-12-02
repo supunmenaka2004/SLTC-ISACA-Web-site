@@ -11,7 +11,7 @@ export default function CommitteePage() {
 
   useEffect(() => {
     return observePublicSiteData((data) => {
-      if (data?.committee && data.committee.length > 0) {
+      if (Array.isArray(data?.committee)) {
         setMembersList(data.committee);
       }
     });

@@ -40,9 +40,9 @@ export default function TeamPreview() {
 
   useEffect(() => {
     return observePublicSiteData((data) => {
-      if (data?.team && data.team.length > 0) {
+      if (Array.isArray(data?.team)) {
         setMembersList(data.team);
-      } else if (data?.committee && data.committee.length > 0) {
+      } else if (Array.isArray(data?.committee)) {
         const exec = data.committee.filter((c: any) => c.category === "Executive");
         const list = exec.length > 0 ? exec : data.committee.slice(0, 7);
         setMembersList(

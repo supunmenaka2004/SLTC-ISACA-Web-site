@@ -32,6 +32,14 @@ export function getStorageMode(): StorageMode {
   return "local-file";
 }
 
+function assertPersistentStorageConfigured(): void {
+  if (process.env.VERCEL && !getKvConfig()) {
+    throw new Error(
+      "Persistent content storage is not configured. Connect Upstash Redis or set KV_REST_API_URL and KV_REST_API_TOKEN before editing site content."
+    );
+  }
+}
+
 async function kvCommand<T = unknown>(command: unknown[]): Promise<T | null> {
   const kv = getKvConfig();
   if (!kv) return null;
@@ -46,14 +54,13 @@ async function kvCommand<T = unknown>(command: unknown[]): Promise<T | null> {
       cache: "no-store",
     });
     if (!res.ok) {
-      console.error("[Database/KV] HTTP error:", res.status);
-      return null;
+      throw new Error(`[Database/KV] HTTP error: ${res.status}`);
     }
     const payload = (await res.json()) as { result?: T };
     return payload.result ?? null;
   } catch (err) {
     console.error("[Database/KV] Request failed:", err);
-    return null;
+    throw err;
   }
 }
 
@@ -435,6 +442,8 @@ async function writeAtomicFile(dir: string, targetFile: string, tmpFile: string,
 }
 
 export async function getDb(): Promise<AppDatabase> {
+  assertPersistentStorageConfigured();
+
   if (getKvConfig()) {
     const remoteRev = await getDbRevisionAsync();
     if (memoryDb && typeof memoryDb.revision === "number" && memoryDb.revision >= remoteRev) {
@@ -488,42 +497,37 @@ export async function getDb(): Promise<AppDatabase> {
 }
 
 export async function saveDb(db: AppDatabase): Promise<void> {
+  assertPersistentStorageConfigured();
+
   const nextRevision = notifyDbUpdated(db.revision);
   db.revision = nextRevision;
   memoryDb = db;
 
   // Queue writes sequentially to prevent races across concurrent requests
-  writeQueue = writeQueue.then(async () => {
+  writeQueue = writeQueue.catch(() => {}).then(async () => {
     const serialized = JSON.stringify(db, null, 2);
 
     if (getKvConfig()) {
-      await kvCommand(["SET", KV_DB_KEY, serialized]);
-      await kvCommand(["SET", KV_REV_KEY, String(nextRevision)]);
+      const savedDb = await kvCommand<string>(["SET", KV_DB_KEY, serialized]);
+      if (savedDb !== "OK") {
+        throw new Error("Database save failed: Upstash did not confirm the content write.");
+      }
+      const savedRevision = await kvCommand<string>(["SET", KV_REV_KEY, String(nextRevision)]);
+      if (savedRevision !== "OK") {
+        throw new Error("Database save failed: Upstash did not confirm the revision update.");
+      }
       return;
     }
 
-    // On Vercel without external KV, skip read-only /var/task and persist cleanly in /tmp
     if (process.env.VERCEL) {
-      try {
-        await writeAtomicFile(VERCEL_TMP_DIR, VERCEL_TMP_DB_FILE, `${VERCEL_TMP_DB_FILE}.tmp`, serialized);
-      } catch (err) {
-        console.error("[Database] Failed to save DB to Vercel /tmp:", err);
-      }
-      return;
+      throw new Error("Persistent content storage is not configured for this Vercel deployment.");
     }
 
     try {
       await writeAtomicFile(DB_DIR, DB_FILE, DB_TMP_FILE, serialized);
     } catch (err: unknown) {
-      const code = (err as { code?: string })?.code;
-      if (code === "EROFS" || code === "EACCES" || code === "EPERM") {
-        // Fallback to /tmp on read-only serverless filesystems
-        await writeAtomicFile(VERCEL_TMP_DIR, VERCEL_TMP_DB_FILE, `${VERCEL_TMP_DB_FILE}.tmp`, serialized).catch((tmpErr) =>
-          console.error("[Database] Fallback /tmp save failed:", tmpErr)
-        );
-      } else {
-        console.error("[Database] Failed to save DB to disk:", err);
-      }
+      console.error("[Database] Failed to save DB to disk:", err);
+      throw err;
     }
   });
 

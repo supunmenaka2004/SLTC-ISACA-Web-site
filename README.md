@@ -65,6 +65,10 @@ npm run build
 npm run start
 ```
 
+### Persistent content storage on Vercel
+
+The admin panel and public site share a database. Vercel deployments must connect an Upstash Redis database (the Vercel KV integration) or configure both `KV_REST_API_URL` and `KV_REST_API_TOKEN` in the Vercel project's environment variables. Vercel's `/tmp` filesystem is temporary and isolated between serverless instances, so it cannot safely store admin edits. The app now rejects database reads/writes when this persistent store is missing or unavailable instead of reporting temporary edits as saved. After setting the variables, redeploy the project.
+
 ---
 
 ## 📁 Project Structure

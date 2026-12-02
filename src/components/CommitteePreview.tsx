@@ -40,7 +40,7 @@ export default function CommitteePreview() {
 
   useEffect(() => {
     return observePublicSiteData((data) => {
-      if (data?.committee && data.committee.length > 0) {
+      if (Array.isArray(data?.committee)) {
         setMembersList(data.committee);
       }
       if (data?.homepage) {

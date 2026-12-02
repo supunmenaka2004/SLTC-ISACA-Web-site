@@ -41,10 +41,7 @@ export default function CyberNewsEditorialSection() {
 
   useEffect(() => {
     return observePublicSiteData((data) => {
-      if (
-        Array.isArray(data?.homepage?.newsPreviewItems) &&
-        data.homepage.newsPreviewItems.length > 0
-      ) {
+      if (Array.isArray(data?.homepage?.newsPreviewItems)) {
         setFeaturedNews(
           data.homepage.newsPreviewItems.map((item: any) => ({
             id: item.id,
@@ -63,7 +60,7 @@ export default function CyberNewsEditorialSection() {
             photoSettings: item.photoSettings,
           }))
         );
-      } else if (data?.news && data.news.length > 0) {
+      } else if (Array.isArray(data?.news)) {
         setFeaturedNews(data.news.slice(0, 3));
       }
       if (data?.homepage) {
