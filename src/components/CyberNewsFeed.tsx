@@ -8,7 +8,7 @@ import { ArrowRight, Search, ShieldCheck, FileText, Sparkles } from "lucide-reac
 import { newsCategories, newsData, NewsItem } from "@/data/newsData";
 import NewsStoryCard from "@/components/NewsStoryCard";
 import TrendingNewsTicker from "@/components/TrendingNewsTicker";
-import { getPublicSiteData } from "@/lib/siteDataClient";
+import { observePublicSiteData } from "@/lib/siteDataClient";
 
 export default function CyberNewsFeed() {
   const [articlesList, setArticlesList] = useState<NewsItem[]>(newsData);
@@ -18,18 +18,14 @@ export default function CyberNewsFeed() {
   const [visibleCount, setVisibleCount] = useState(6);
 
   useEffect(() => {
-    async function loadLiveData() {
-      try {
-        const data = await getPublicSiteData();
-        if (data?.news && data.news.length > 0) {
-          setArticlesList(data.news);
-        }
-        if (data?.newsCategories && data.newsCategories.length > 0) {
-          setCategoriesList(["All News", ...data.newsCategories]);
-        }
-      } catch {}
-    }
-    loadLiveData();
+    return observePublicSiteData((data) => {
+      if (data?.news && data.news.length > 0) {
+        setArticlesList(data.news);
+      }
+      if (data?.newsCategories && data.newsCategories.length > 0) {
+        setCategoriesList(["All News", ...data.newsCategories]);
+      }
+    });
   }, []);
 
   const featuredArticle = articlesList.find((article) => article.featured) ?? articlesList[0];

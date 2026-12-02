@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Mail, MapPin, Phone, Send, CheckCircle, Loader2 } from "lucide-react";
-import { getPublicSiteData } from "@/lib/siteDataClient";
+import { observePublicSiteData } from "@/lib/siteDataClient";
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -23,19 +23,15 @@ export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    async function loadContactInfo() {
-      try {
-        const data = await getPublicSiteData();
-        if (data?.siteSettings) {
-          setContactInfo({
-            address: data.siteSettings.address || contactInfo.address,
-            email: data.siteSettings.contactEmail || contactInfo.email,
-            phone: data.siteSettings.contactPhone || contactInfo.phone,
-          });
-        }
-      } catch {}
-    }
-    loadContactInfo();
+    return observePublicSiteData((data) => {
+      if (data?.siteSettings) {
+        setContactInfo((prev) => ({
+          address: data.siteSettings.address || prev.address,
+          email: data.siteSettings.contactEmail || prev.email,
+          phone: data.siteSettings.contactPhone || prev.phone,
+        }));
+      }
+    });
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {

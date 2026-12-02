@@ -1,28 +1,32 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ThemeColors, ThemeTypography, ThemeConfiguration } from "@/server/db/schema";
+import { ThemeConfiguration } from "@/server/db/schema";
 import { defaultTheme } from "@/server/db/defaults";
+import { observePublicSiteData } from "@/lib/siteDataClient";
 
 export default function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<ThemeConfiguration>(defaultTheme);
 
   useEffect(() => {
-    async function loadTheme() {
-      try {
-        const res = await fetch("/api/public/site-data");
-        if (res.ok) {
-          const data = await res.json();
-          if (data.theme) {
-            setTheme(data.theme);
+    return observePublicSiteData((data) => {
+      if (data.theme) {
+        setTheme(data.theme);
+        const faviconUrl = data.theme.logo?.favicon;
+        if (faviconUrl && typeof document !== "undefined") {
+          let link = document.querySelector<HTMLLinkElement>("link[rel~='icon']");
+          if (!link) {
+            link = document.createElement("link");
+            link.rel = "icon";
+            document.head.appendChild(link);
           }
+          link.href = faviconUrl;
         }
-      } catch {
-        // Fallback to default theme on network or offline
       }
-    }
-
-    loadTheme();
+      if (data.siteSettings?.siteTitle && typeof document !== "undefined") {
+        document.title = data.siteSettings.siteTitle;
+      }
+    });
   }, []);
 
   const { colors, typography, components } = theme;

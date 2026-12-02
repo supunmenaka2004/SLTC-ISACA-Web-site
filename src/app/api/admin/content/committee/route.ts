@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import crypto from "crypto";
 import { getDb, saveDb } from "@/server/db";
 import { getSession, logAudit } from "@/server/auth";
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { name, position, initials, category, bio, linkedin, github, instagram, email, image, order } = body;
+    const { name, position, initials, category, bio, linkedin, github, instagram, email, image, photoSettings, order } = body;
 
     if (!name || !position || !category) {
       return NextResponse.json({ error: "Name, position, and category are required" }, { status: 400 });
@@ -38,11 +39,12 @@ export async function POST(request: Request) {
       initials: (initials || name.split(" ").map((n: string) => n[0]).join("")).toUpperCase().slice(0, 3),
       category: category as CommitteeMember["category"],
       bio: bio?.trim() || "",
-      linkedin: linkedin?.trim() || "https://linkedin.com",
+      linkedin: linkedin?.trim() || "",
       github: github?.trim() || undefined,
       instagram: instagram?.trim() || undefined,
-      email: email?.trim() || "committee@isacaclub.org",
+      email: email?.trim() || "",
       image: image?.trim() || undefined,
+      photoSettings: photoSettings || undefined,
       order: order ?? db.committee.length + 1,
       archived: false,
     };
@@ -50,6 +52,8 @@ export async function POST(request: Request) {
     db.committee.push(newMember);
     syncCommitteeToTeam(db, newMember, "CREATE");
     await saveDb(db);
+    revalidatePath("/");
+    revalidatePath("/committee");
 
     await logAudit(
       { userId: session.userId, userName: session.name, userRole: session.role },
@@ -103,6 +107,8 @@ export async function PUT(request: Request) {
     Object.assign(member, updates);
     syncCommitteeToTeam(db, member, "UPDATE");
     await saveDb(db);
+    revalidatePath("/");
+    revalidatePath("/committee");
 
     await logAudit(
       { userId: session.userId, userName: session.name, userRole: session.role },
@@ -143,6 +149,8 @@ export async function DELETE(request: Request) {
     const removed = db.committee.splice(index, 1)[0];
     syncCommitteeToTeam(db, removed, "DELETE");
     await saveDb(db);
+    revalidatePath("/");
+    revalidatePath("/committee");
 
     await logAudit(
       { userId: session.userId, userName: session.name, userRole: session.role },

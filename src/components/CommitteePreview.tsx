@@ -9,7 +9,8 @@ import CommitteeCard from "./CommitteeCard";
 import WordColoredHeading from "./WordColoredHeading";
 import DynamicIcon from "./DynamicIcon";
 import { WordColor } from "@/server/db/schema";
-import { getPublicSiteData } from "@/lib/siteDataClient";
+import { getBodyFontStyle, getResponsiveHeadingStyle } from "@/lib/typography";
+import { observePublicSiteData } from "@/lib/siteDataClient";
 
 export default function CommitteePreview() {
   const [membersList, setMembersList] = useState<CommitteeMember[]>(committeeData);
@@ -18,41 +19,43 @@ export default function CommitteePreview() {
     kicker: string;
     icon: string;
     title: string;
+    titleSize?: number;
     words?: WordColor[];
     ctaText: string;
     desc: string;
+    descSize?: number;
   }>({
     kicker: "LEADERSHIP & COMMITTEE",
     icon: "Award",
     title: "Our Committee",
+    titleSize: undefined,
     words: [
       { text: "Our", color: "#ffffff" },
       { text: "Committee", color: "#22d3ee" },
     ],
     ctaText: "VIEW FULL COMMITTEE ROSTER",
     desc: "Meet the student officials guiding ISACA Student Group towards academic excellence, technical innovation, and digital security awareness.",
+    descSize: undefined,
   });
 
   useEffect(() => {
-    async function loadCommittee() {
-      try {
-        const data = await getPublicSiteData();
-        if (data?.committee && data.committee.length > 0) {
-          setMembersList(data.committee);
-        }
-        if (data?.homepage) {
-          setTitleConfig({
-            kicker: data.homepage.committeePreviewKicker || "LEADERSHIP & COMMITTEE",
-            icon: data.homepage.committeePreviewIcon || "Award",
-            title: data.homepage.committeePreviewTitle || "Our Committee",
-            words: data.homepage.committeePreviewTitleWords,
-            ctaText: data.homepage.committeePreviewCtaText || "VIEW FULL COMMITTEE ROSTER",
-            desc: data.homepage.committeePreviewDesc || "Meet the student officials guiding ISACA Student Group towards academic excellence, technical innovation, and digital security awareness.",
-          });
-        }
-      } catch {}
-    }
-    loadCommittee();
+    return observePublicSiteData((data) => {
+      if (data?.committee && data.committee.length > 0) {
+        setMembersList(data.committee);
+      }
+      if (data?.homepage) {
+        setTitleConfig({
+          kicker: data.homepage.committeePreviewKicker || "LEADERSHIP & COMMITTEE",
+          icon: data.homepage.committeePreviewIcon || "Award",
+          title: data.homepage.committeePreviewTitle || "Our Committee",
+          titleSize: data.homepage.committeePreviewTitleSize,
+          words: data.homepage.committeePreviewTitleWords,
+          ctaText: data.homepage.committeePreviewCtaText || "VIEW FULL COMMITTEE ROSTER",
+          desc: data.homepage.committeePreviewDesc || "Meet the student officials guiding ISACA Student Group towards academic excellence, technical innovation, and digital security awareness.",
+          descSize: data.homepage.committeePreviewDescSize,
+        });
+      }
+    });
   }, []);
 
   const categories = ["All", "Executive", "Technical", "Operations"];
@@ -78,7 +81,10 @@ export default function CommitteePreview() {
               <span>{titleConfig.kicker}</span>
             </div>
 
-            <h2 className="text-4xl sm:text-5xl lg:text-[52px] font-semibold tracking-[-0.045em] leading-tight">
+            <h2
+              style={getResponsiveHeadingStyle(titleConfig.titleSize)}
+              className="text-4xl sm:text-5xl lg:text-[52px] font-semibold tracking-[-0.045em] leading-tight"
+            >
               <WordColoredHeading
                 words={titleConfig.words}
                 rawText={titleConfig.title}
@@ -89,7 +95,10 @@ export default function CommitteePreview() {
 
             <div className="h-px w-16 bg-cyan-400/80 my-5" />
 
-            <p className="text-slate-300 text-base sm:text-lg max-w-2xl font-normal leading-relaxed">
+            <p
+              style={getBodyFontStyle(titleConfig.descSize)}
+              className="text-slate-300 text-base sm:text-lg max-w-2xl font-normal leading-relaxed"
+            >
               {titleConfig.desc}
             </p>
           </div>

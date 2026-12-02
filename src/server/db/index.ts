@@ -1,5 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
+import os from "os";
 import crypto from "crypto";
 import { AppDatabase, ThemeConfiguration, SiteSettings, HomepageConfig, AboutContentConfig, NewsArticle, TeamMember } from "./schema";
 import { newsData, newsCategories } from "@/data/newsData";
@@ -10,10 +11,106 @@ import { fullCommitteeMembers } from "@/data/team";
 const DB_DIR = path.join(process.cwd(), "src", "data", "db");
 const DB_FILE = path.join(DB_DIR, "storage.json");
 const DB_TMP_FILE = path.join(DB_DIR, "storage.json.tmp");
+const VERCEL_TMP_DIR = path.join(os.tmpdir(), "sltc-isaca-db");
+const VERCEL_TMP_DB_FILE = path.join(VERCEL_TMP_DIR, "storage.json");
+
+const KV_DB_KEY = "sltc_isaca_db_v1";
+const KV_REV_KEY = "sltc_isaca_db_rev_v1";
+
+export type StorageMode = "upstash-kv" | "vercel-tmp" | "local-file";
+
+function getKvConfig(): { url: string; token: string } | null {
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token) return null;
+  return { url: url.replace(/\/$/, ""), token };
+}
+
+export function getStorageMode(): StorageMode {
+  if (getKvConfig()) return "upstash-kv";
+  if (process.env.VERCEL) return "vercel-tmp";
+  return "local-file";
+}
+
+async function kvCommand<T = unknown>(command: unknown[]): Promise<T | null> {
+  const kv = getKvConfig();
+  if (!kv) return null;
+  try {
+    const res = await fetch(kv.url, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${kv.token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(command),
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      console.error("[Database/KV] HTTP error:", res.status);
+      return null;
+    }
+    const payload = (await res.json()) as { result?: T };
+    return payload.result ?? null;
+  } catch (err) {
+    console.error("[Database/KV] Request failed:", err);
+    return null;
+  }
+}
 
 // In-memory cache for fast read operations
 let memoryDb: AppDatabase | null = null;
 let writeQueue: Promise<void> = Promise.resolve();
+
+const globalForDb = globalThis as unknown as {
+  __isacaDbRevision?: number;
+  __isacaDbListeners?: Set<(revision: number) => void>;
+};
+
+if (!globalForDb.__isacaDbRevision) {
+  globalForDb.__isacaDbRevision = Date.now();
+}
+if (!globalForDb.__isacaDbListeners) {
+  globalForDb.__isacaDbListeners = new Set();
+}
+
+export function getDbRevision(): number {
+  return globalForDb.__isacaDbRevision || 1;
+}
+
+export async function getDbRevisionAsync(): Promise<number> {
+  if (getKvConfig()) {
+    const remote = await kvCommand<string>(["GET", KV_REV_KEY]);
+    const parsed = remote ? Number(remote) : NaN;
+    if (Number.isFinite(parsed) && parsed > 0) {
+      if (parsed !== globalForDb.__isacaDbRevision) {
+        globalForDb.__isacaDbRevision = parsed;
+        if (memoryDb && (memoryDb.revision || 0) < parsed) {
+          memoryDb = null;
+        }
+      }
+      return parsed;
+    }
+  }
+  return getDbRevision();
+}
+
+export function subscribeDbRevision(listener: (revision: number) => void): () => void {
+  globalForDb.__isacaDbListeners!.add(listener);
+  return () => {
+    globalForDb.__isacaDbListeners!.delete(listener);
+  };
+}
+
+function notifyDbUpdated(previousRevision?: number): number {
+  const nextRevision = Math.max(Date.now(), (globalForDb.__isacaDbRevision || 0) + 1, (previousRevision || 0) + 1);
+  globalForDb.__isacaDbRevision = nextRevision;
+  globalForDb.__isacaDbListeners?.forEach((listener) => {
+    try {
+      listener(nextRevision);
+    } catch {}
+  });
+  return nextRevision;
+}
 
 import { defaultTheme, defaultSiteSettings, defaultHomepageConfig, defaultAboutConfig } from "./defaults";
 export { defaultTheme, defaultSiteSettings, defaultHomepageConfig, defaultAboutConfig } from "./defaults";
@@ -241,115 +338,192 @@ export function createInitialDatabase(): AppDatabase {
   };
 }
 
+function runDbMigrations(db: AppDatabase): boolean {
+  let modified = false;
+
+  // Self-healing migration for team collection
+  if (!db.team || db.team.length === 0) {
+    db.team = fullCommitteeMembers.map((m, index) => ({
+      id: m.id || `team-${index + 1}`,
+      name: m.name,
+      role: m.role,
+      image: m.image,
+      description: m.description,
+      socialLinks: m.socialLinks || {},
+      order: index + 1,
+      archived: false,
+      visible: true,
+    }));
+    modified = true;
+  }
+
+  // Self-healing migration for standard 3-tier admin accounts
+  if (!db.users.some((u) => u.email === "content.admin@isaca.sltc.lk")) {
+    const contentAdmin = hashPasswordHelper("ContentAdmin2026!");
+    db.users.push({
+      id: "usr-content-1",
+      email: "content.admin@isaca.sltc.lk",
+      passwordHash: contentAdmin.hash,
+      salt: contentAdmin.salt,
+      name: "Devindi Silva (Content Admin)",
+      role: "CONTENT_ADMIN",
+      status: "ACTIVE",
+      createdAt: new Date().toISOString(),
+    });
+    modified = true;
+  }
+
+  if (!db.users.some((u) => u.email === "viewer@isaca.sltc.lk")) {
+    const viewer = hashPasswordHelper("ViewerPassword2026!");
+    db.users.push({
+      id: "usr-viewer-1",
+      email: "viewer@isaca.sltc.lk",
+      passwordHash: viewer.hash,
+      salt: viewer.salt,
+      name: "Auditor Guest (Viewer)",
+      role: "VIEWER",
+      status: "ACTIVE",
+      createdAt: new Date().toISOString(),
+    });
+    modified = true;
+  }
+
+  return modified;
+}
+
+async function readLocalSeedFile(): Promise<AppDatabase | null> {
+  const candidates = process.env.VERCEL ? [VERCEL_TMP_DB_FILE, DB_FILE] : [DB_FILE];
+  for (const filePath of candidates) {
+    try {
+      const content = await fs.readFile(filePath, "utf-8");
+      return JSON.parse(content) as AppDatabase;
+    } catch {
+      // Try next candidate
+    }
+  }
+  return null;
+}
+
+async function writeAtomicFile(dir: string, targetFile: string, tmpFile: string, serialized: string): Promise<void> {
+  await fs.mkdir(dir, { recursive: true });
+  let written = false;
+
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      await fs.writeFile(tmpFile, serialized, "utf-8");
+      await fs.rename(tmpFile, targetFile);
+      written = true;
+      break;
+    } catch (renameErr: unknown) {
+      const code = (renameErr as { code?: string })?.code;
+      if (code === "EPERM" || code === "EBUSY") {
+        await new Promise((r) => setTimeout(r, 60 * (attempt + 1)));
+      } else {
+        throw renameErr;
+      }
+    }
+  }
+
+  if (!written) {
+    try {
+      await fs.copyFile(tmpFile, targetFile);
+      await fs.unlink(tmpFile).catch(() => {});
+    } catch {
+      await fs.writeFile(targetFile, serialized, "utf-8");
+    }
+  }
+}
+
 export async function getDb(): Promise<AppDatabase> {
+  if (getKvConfig()) {
+    const remoteRev = await getDbRevisionAsync();
+    if (memoryDb && (!memoryDb.revision || memoryDb.revision >= remoteRev)) {
+      return memoryDb;
+    }
+
+    const remoteRaw = await kvCommand<string>(["GET", KV_DB_KEY]);
+    if (remoteRaw) {
+      try {
+        const parsed = JSON.parse(remoteRaw) as AppDatabase;
+        if (parsed.revision) {
+          globalForDb.__isacaDbRevision = parsed.revision;
+        }
+        memoryDb = parsed;
+        if (runDbMigrations(memoryDb)) {
+          await saveDb(memoryDb);
+        }
+        return memoryDb;
+      } catch (err) {
+        console.error("[Database/KV] Failed to parse remote DB:", err);
+      }
+    }
+
+    // Seed KV from bundled storage.json or defaults on first boot
+    const seed = (await readLocalSeedFile()) || createInitialDatabase();
+    runDbMigrations(seed);
+    await saveDb(seed);
+    return seed;
+  }
+
   if (memoryDb) {
     return memoryDb;
   }
 
-  try {
-    await fs.mkdir(DB_DIR, { recursive: true });
-    const content = await fs.readFile(DB_FILE, "utf-8");
-    memoryDb = JSON.parse(content) as AppDatabase;
-
-    // Self-healing migration for team collection
-    if (!memoryDb.team || memoryDb.team.length === 0) {
-      memoryDb.team = fullCommitteeMembers.map((m, index) => ({
-        id: m.id || `team-${index + 1}`,
-        name: m.name,
-        role: m.role,
-        image: m.image,
-        description: m.description,
-        socialLinks: m.socialLinks || {},
-        order: index + 1,
-        archived: false,
-        visible: true,
-      }));
+  const fileDb = await readLocalSeedFile();
+  if (fileDb) {
+    memoryDb = fileDb;
+    if (fileDb.revision) {
+      globalForDb.__isacaDbRevision = fileDb.revision;
+    }
+    if (runDbMigrations(memoryDb)) {
       await saveDb(memoryDb);
     }
-
-    // Self-healing migration for standard 3-tier admin accounts
-    let userModified = false;
-    if (!memoryDb.users.some((u) => u.email === "content.admin@isaca.sltc.lk")) {
-      const contentAdmin = hashPasswordHelper("ContentAdmin2026!");
-      memoryDb.users.push({
-        id: "usr-content-1",
-        email: "content.admin@isaca.sltc.lk",
-        passwordHash: contentAdmin.hash,
-        salt: contentAdmin.salt,
-        name: "Devindi Silva (Content Admin)",
-        role: "CONTENT_ADMIN",
-        status: "ACTIVE",
-        createdAt: new Date().toISOString(),
-      });
-      userModified = true;
-    }
-
-    if (!memoryDb.users.some((u) => u.email === "viewer@isaca.sltc.lk")) {
-      const viewer = hashPasswordHelper("ViewerPassword2026!");
-      memoryDb.users.push({
-        id: "usr-viewer-1",
-        email: "viewer@isaca.sltc.lk",
-        passwordHash: viewer.hash,
-        salt: viewer.salt,
-        name: "Auditor Guest (Viewer)",
-        role: "VIEWER",
-        status: "ACTIVE",
-        createdAt: new Date().toISOString(),
-      });
-      userModified = true;
-    }
-
-    if (userModified) {
-      await saveDb(memoryDb);
-    }
-
-    return memoryDb;
-  } catch {
-    // If not exists or parse error, initialize database
-    memoryDb = createInitialDatabase();
-    await saveDb(memoryDb);
     return memoryDb;
   }
+
+  // Initialize fresh database if no readable seed exists
+  memoryDb = createInitialDatabase();
+  await saveDb(memoryDb);
+  return memoryDb;
 }
 
 export async function saveDb(db: AppDatabase): Promise<void> {
+  const nextRevision = notifyDbUpdated(db.revision);
+  db.revision = nextRevision;
   memoryDb = db;
 
-  // Queue writes sequentially to prevent file writing races
+  // Queue writes sequentially to prevent races across concurrent requests
   writeQueue = writeQueue.then(async () => {
+    const serialized = JSON.stringify(db, null, 2);
+
+    if (getKvConfig()) {
+      await kvCommand(["SET", KV_DB_KEY, serialized]);
+      await kvCommand(["SET", KV_REV_KEY, String(nextRevision)]);
+      return;
+    }
+
+    // On Vercel without external KV, skip read-only /var/task and persist cleanly in /tmp
+    if (process.env.VERCEL) {
+      try {
+        await writeAtomicFile(VERCEL_TMP_DIR, VERCEL_TMP_DB_FILE, `${VERCEL_TMP_DB_FILE}.tmp`, serialized);
+      } catch (err) {
+        console.error("[Database] Failed to save DB to Vercel /tmp:", err);
+      }
+      return;
+    }
+
     try {
-      await fs.mkdir(DB_DIR, { recursive: true });
-      const serialized = JSON.stringify(db, null, 2);
-
-      // Windows-resilient file save pattern:
-      // Retry rename up to 5 times with backoff, or fallback to copyFile/writeFile to prevent Windows EPERM lock issues
-      let written = false;
-      for (let attempt = 0; attempt < 5; attempt++) {
-        try {
-          await fs.writeFile(DB_TMP_FILE, serialized, "utf-8");
-          await fs.rename(DB_TMP_FILE, DB_FILE);
-          written = true;
-          break;
-        } catch (renameErr: unknown) {
-          const code = (renameErr as { code?: string })?.code;
-          if (code === "EPERM" || code === "EBUSY" || code === "EACCES") {
-            await new Promise((r) => setTimeout(r, 60 * (attempt + 1)));
-          } else {
-            throw renameErr;
-          }
-        }
+      await writeAtomicFile(DB_DIR, DB_FILE, DB_TMP_FILE, serialized);
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code;
+      if (code === "EROFS" || code === "EACCES" || code === "EPERM") {
+        // Fallback to /tmp on read-only serverless filesystems
+        await writeAtomicFile(VERCEL_TMP_DIR, VERCEL_TMP_DB_FILE, `${VERCEL_TMP_DB_FILE}.tmp`, serialized).catch((tmpErr) =>
+          console.error("[Database] Fallback /tmp save failed:", tmpErr)
+        );
+      } else {
+        console.error("[Database] Failed to save DB to disk:", err);
       }
-
-      if (!written) {
-        try {
-          await fs.copyFile(DB_TMP_FILE, DB_FILE);
-          await fs.unlink(DB_TMP_FILE).catch(() => {});
-        } catch {
-          await fs.writeFile(DB_FILE, serialized, "utf-8");
-        }
-      }
-    } catch (err) {
-      console.error("[Database] Failed to save DB to disk:", err);
     }
   });
 

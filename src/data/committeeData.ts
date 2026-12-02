@@ -1,3 +1,5 @@
+import type { PhotoFraming } from "@/lib/photoFraming";
+
 export interface CommitteeMember {
   id: string;
   name: string;
@@ -9,6 +11,7 @@ export interface CommitteeMember {
   github?: string;
   email: string;
   image?: string;
+  photoSettings?: PhotoFraming;
 }
 
 export const committeeData: CommitteeMember[] = [

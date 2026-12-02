@@ -20,7 +20,7 @@ async function verifyTokenSignature(token: string): Promise<boolean> {
     const rawPayload = atob(base64 + pad);
     const payload = JSON.parse(rawPayload);
 
-    if (!payload.exp || Date.now() > payload.exp) {
+    if (!payload.exp || Date.now() > payload.exp || payload.role !== "SUPER_ADMIN") {
       return false;
     }
 

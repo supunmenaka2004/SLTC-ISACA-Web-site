@@ -37,7 +37,10 @@ export async function GET(request: Request) {
 
     assets.sort((a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime());
 
-    return NextResponse.json({ assets, total: db.media.length });
+    // Omit inline base64 dataUrl payloads from list responses to keep JSON fast
+    const sanitizedAssets = assets.map(({ dataUrl: _dataUrl, ...rest }) => rest);
+
+    return NextResponse.json({ assets: sanitizedAssets, total: db.media.length });
   } catch (error) {
     console.error("Get media error:", error);
     return NextResponse.json({ error: "Failed to load media assets" }, { status: 500 });
@@ -89,27 +92,66 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Image file exceeds maximum permitted size of 5MB" }, { status: 400 });
     }
 
-    // Ensure upload dir exists
-    await fs.mkdir(UPLOADS_DIR, { recursive: true });
-
     // Sanitize extension and filename
     const ext = path.extname(filename).toLowerCase() || (mimeType === "image/png" ? ".png" : ".jpg");
     const sanitizedBase = path.basename(filename, ext).replace(/[^a-zA-Z0-9_-]/g, "_");
     const uniqueFilename = `${sanitizedBase}-${Date.now()}-${crypto.randomBytes(3).toString("hex")}${ext}`;
-    const targetPath = path.join(UPLOADS_DIR, uniqueFilename);
+    const assetId = `med-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
 
-    await fs.writeFile(targetPath, buffer);
+    let assetUrl = `/api/public/media/${assetId}`;
+    let inlineDataUrl: string | undefined;
 
-    const assetUrl = `/uploads/${uniqueFilename}`;
+    if (process.env.BLOB_READ_WRITE_TOKEN) {
+      const blobRes = await fetch(`https://blob.vercel-storage.com/uploads/${uniqueFilename}`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}`,
+          "Content-Type": mimeType,
+          "x-add-random-suffix": "0",
+        },
+        body: buffer,
+      });
+
+      if (blobRes.ok) {
+        const blobPayload = (await blobRes.json()) as { url?: string };
+        if (blobPayload.url) {
+          assetUrl = blobPayload.url;
+        } else {
+          inlineDataUrl = base64Data;
+        }
+      } else {
+        console.error("Vercel Blob upload failed:", blobRes.status, await blobRes.text().catch(() => ""));
+        inlineDataUrl = base64Data;
+      }
+    } else if (!process.env.VERCEL) {
+      try {
+        await fs.mkdir(UPLOADS_DIR, { recursive: true });
+        const targetPath = path.join(UPLOADS_DIR, uniqueFilename);
+        await fs.writeFile(targetPath, buffer);
+        assetUrl = `/uploads/${uniqueFilename}`;
+      } catch (fsErr: unknown) {
+        const code = (fsErr as { code?: string })?.code;
+        if (code === "EROFS" || code === "EACCES" || code === "EPERM") {
+          inlineDataUrl = base64Data;
+        } else {
+          throw fsErr;
+        }
+      }
+    } else {
+      // On Vercel serverless without Blob token, store binary inside DB and serve via /api/public/media/[id]
+      inlineDataUrl = base64Data;
+    }
+
     const db = await getDb();
 
     const newAsset: MediaAsset = {
-      id: `med-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`,
+      id: assetId,
       filename: uniqueFilename,
       originalName: filename,
       mimeType,
       size: buffer.length,
       url: assetUrl,
+      ...(inlineDataUrl ? { dataUrl: inlineDataUrl } : {}),
       altText: altText?.trim() || filename,
       category: category || "general",
       uploadedBy: session.name,
@@ -127,7 +169,8 @@ export async function POST(request: Request) {
       newAsset.id
     );
 
-    return NextResponse.json({ success: true, asset: newAsset }, { status: 201 });
+    const { dataUrl: _omitted, ...publicAsset } = newAsset;
+    return NextResponse.json({ success: true, asset: publicAsset }, { status: 201 });
   } catch (error) {
     console.error("Upload media error:", error);
     return NextResponse.json({ error: "Failed to upload media file" }, { status: 500 });

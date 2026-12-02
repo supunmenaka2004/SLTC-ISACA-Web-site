@@ -1,11 +1,20 @@
 import { NextResponse } from "next/server";
-import { getDb } from "@/server/db";
+import { getDb, getDbRevisionAsync } from "@/server/db";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const { searchParams } = new URL(request.url);
+    const revision = await getDbRevisionAsync();
+
+    if (searchParams.get("check") === "1") {
+      const checkRes = NextResponse.json({ revision });
+      checkRes.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+      return checkRes;
+    }
+
     const db = await getDb();
 
     // Only return PUBLISHED articles to the public site
@@ -28,9 +37,12 @@ export async function GET() {
       .filter((p) => !p.archived)
       .sort((a, b) => (a.order || 0) - (b.order || 0));
 
+    const { googleSheetsWebhookUrl: _hiddenWebhook, ...publicSiteSettings } = db.siteSettings;
+
     const response = NextResponse.json({
+      revision,
       theme: db.theme,
-      siteSettings: db.siteSettings,
+      siteSettings: publicSiteSettings,
       homepage: db.homepage,
       aboutContent: db.aboutContent,
       team,

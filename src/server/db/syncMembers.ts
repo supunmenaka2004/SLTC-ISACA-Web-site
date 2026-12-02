@@ -88,6 +88,9 @@ export function syncTeamToCommittee(
     }
     existing.order = teamMember.order ?? existing.order;
     existing.archived = teamMember.archived ?? false;
+    if (teamMember.photoSettings) {
+      existing.photoSettings = teamMember.photoSettings;
+    }
   } else {
     // Create matching committee record
     const newCommittee: CommitteeMember = {
@@ -102,6 +105,7 @@ export function syncTeamToCommittee(
       instagram: teamMember.socialLinks?.instagram || undefined,
       email: deriveEmail(teamMember.name),
       image: teamMember.image,
+      photoSettings: teamMember.photoSettings,
       order: teamMember.order ?? db.committee.length + 1,
       archived: teamMember.archived ?? false,
     };
@@ -146,7 +150,11 @@ export function syncCommitteeToTeam(
     existing.name = committeeMember.name;
     existing.role = committeeMember.position;
     existing.description = committeeMember.bio || existing.description;
-    existing.image = committeeMember.image || existing.image || defaultImage;
+    if (committeeMember.image !== undefined) {
+      existing.image = committeeMember.image;
+    } else if (!existing.image) {
+      existing.image = defaultImage;
+    }
     existing.socialLinks = {
       linkedin: committeeMember.linkedin || existing.socialLinks?.linkedin,
       github: committeeMember.github || existing.socialLinks?.github,
@@ -154,6 +162,9 @@ export function syncCommitteeToTeam(
     };
     existing.order = committeeMember.order ?? existing.order;
     existing.archived = committeeMember.archived ?? false;
+    if (committeeMember.photoSettings !== undefined) {
+      existing.photoSettings = committeeMember.photoSettings;
+    }
   } else {
     // Create new team member
     const newTeamMember: TeamMember = {
@@ -161,6 +172,7 @@ export function syncCommitteeToTeam(
       name: committeeMember.name,
       role: committeeMember.position,
       image: committeeMember.image || defaultImage,
+      photoSettings: committeeMember.photoSettings,
       description: committeeMember.bio || "",
       socialLinks: {
         linkedin: committeeMember.linkedin || "https://linkedin.com",

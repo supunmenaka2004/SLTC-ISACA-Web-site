@@ -1,14 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ShieldCheck, Lock, Mail, ArrowRight, AlertCircle, KeyRound, Check } from "lucide-react";
+import { ShieldCheck, Lock, Mail, ArrowRight, AlertCircle, Check } from "lucide-react";
 import IsacaFullLogo from "@/components/IsacaFullLogo";
 
 export default function AdminLoginPage() {
-  const router = useRouter();
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -29,7 +26,7 @@ export default function AdminLoginPage() {
       const data = await res.json();
 
       if (res.ok && data.success) {
-        router.push("/admin");
+        window.location.assign("/admin");
       } else {
         setError(data.error || "Authentication failed. Please verify credentials.");
       }
@@ -38,12 +35,6 @@ export default function AdminLoginPage() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const fillCredentials = (roleEmail: string, rolePass: string) => {
-    setEmail(roleEmail);
-    setPassword(rolePass);
-    setError(null);
   };
 
   return (
@@ -133,41 +124,6 @@ export default function AdminLoginPage() {
             </button>
           </form>
 
-          {/* Quick Demo Credentials Fill Buttons */}
-          <div className="mt-8 pt-6 border-t border-slate-800">
-            <div className="flex items-center gap-2 text-slate-400 text-xs font-mono uppercase mb-3">
-              <KeyRound className="w-3.5 h-3.5 text-cyan-400" />
-              <span>Quick Login Presets</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => fillCredentials("admin@isaca.sltc.lk", "AdminPassword2026!")}
-                className="p-2.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-cyan-500/40 text-left transition-colors cursor-pointer"
-              >
-                <div className="font-semibold text-xs text-cyan-400">Super Admin</div>
-                <div className="text-[10px] text-slate-400 font-mono truncate">Full Control</div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => fillCredentials("content.admin@isaca.sltc.lk", "ContentAdmin2026!")}
-                className="p-2.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-blue-500/40 text-left transition-colors cursor-pointer"
-              >
-                <div className="font-semibold text-xs text-blue-400">Content Admin</div>
-                <div className="text-[10px] text-slate-400 font-mono truncate">Pages &amp; Media</div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => fillCredentials("viewer@isaca.sltc.lk", "ViewerPassword2026!")}
-                className="p-2.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-amber-500/40 text-left transition-colors cursor-pointer"
-              >
-                <div className="font-semibold text-xs text-amber-400">Viewer</div>
-                <div className="text-[10px] text-slate-400 font-mono truncate">Read Only</div>
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* Back to Public Site */}

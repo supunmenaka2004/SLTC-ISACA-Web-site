@@ -28,7 +28,7 @@ export default function ProjectsManagementPage() {
   const [name, setName] = useState("");
   const [category, setCategory] = useState("");
   const [description, setDescription] = useState("");
-  const [status, setStatus] = useState<ProjectItem["status"]>("Active");
+  const [status, setStatus] = useState<ProjectItem["status"]>("Coming Soon");
   const [technologiesText, setTechnologiesText] = useState("");
   const [githubUrl, setGithubUrl] = useState("");
   const [demoUrl, setDemoUrl] = useState("");
@@ -60,11 +60,11 @@ export default function ProjectsManagementPage() {
   const openAddModal = () => {
     setEditingProject(null);
     setName("");
-    setCategory("Security Tool");
+    setCategory("");
     setDescription("");
-    setStatus("Active");
-    setTechnologiesText("Next.js, TypeScript, Docker");
-    setGithubUrl("https://github.com");
+    setStatus("Coming Soon");
+    setTechnologiesText("");
+    setGithubUrl("");
     setDemoUrl("");
     setImage("");
     setModalOpen(true);
@@ -204,8 +204,8 @@ export default function ProjectsManagementPage() {
       )}
 
       {/* Status Filter Tabs */}
-      <div className="flex items-center gap-2 font-mono text-xs">
-        {["All", "Active", "Completed", "Ongoing"].map((st) => (
+      <div className="flex items-center gap-2 font-mono text-xs flex-wrap">
+        {["All", "Coming Soon", "Active", "Ongoing", "Completed"].map((st) => (
           <button
             key={st}
             type="button"
@@ -233,7 +233,9 @@ export default function ProjectsManagementPage() {
                 <span className="text-[10px] font-mono font-bold uppercase text-cyan-400">{proj.category}</span>
                 <span
                   className={`text-[9px] font-mono font-bold uppercase px-2 py-0.5 rounded border ${
-                    proj.status === "Active"
+                    proj.status === "Coming Soon"
+                      ? "bg-cyan-950 text-cyan-300 border-cyan-500/40"
+                      : proj.status === "Active"
                       ? "bg-emerald-950 text-emerald-300 border-emerald-500/40"
                       : proj.status === "Ongoing"
                       ? "bg-yellow-950 text-yellow-300 border-yellow-500/40"
@@ -387,6 +389,7 @@ export default function ProjectsManagementPage() {
                     onChange={(e) => setStatus(e.target.value as ProjectItem["status"])}
                     className="w-full bg-[#030712] border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
                   >
+                    <option value="Coming Soon">Coming Soon</option>
                     <option value="Active">Active</option>
                     <option value="Ongoing">Ongoing</option>
                     <option value="Completed">Completed</option>

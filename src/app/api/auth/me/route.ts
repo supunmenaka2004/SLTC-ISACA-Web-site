@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/server/auth";
-import { getDb } from "@/server/db";
+import { getDb, getStorageMode } from "@/server/db";
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
@@ -12,12 +14,13 @@ export async function GET() {
     const db = await getDb();
     const user = db.users.find((u) => u.id === session.userId);
 
-    if (!user || user.status !== "ACTIVE") {
-      return NextResponse.json({ authenticated: false, error: "User deactivated or removed" }, { status: 403 });
+    if (!user || user.status !== "ACTIVE" || user.role !== "SUPER_ADMIN") {
+      return NextResponse.json({ authenticated: false, error: "Access restricted to active Super Admin" }, { status: 403 });
     }
 
     return NextResponse.json({
       authenticated: true,
+      storageMode: getStorageMode(),
       user: {
         id: user.id,
         email: user.email,

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { WordColor } from "@/server/db/schema";
 import { Palette, Sparkles, Check, RefreshCw } from "lucide-react";
 import WordColoredHeading from "@/components/WordColoredHeading";
+import FontSizeSlider from "./FontSizeSlider";
 import GradientBuilder from "./GradientBuilder";
 
 interface WordColorEditorProps {
@@ -11,6 +12,9 @@ interface WordColorEditorProps {
   value: string;
   words?: WordColor[];
   defaultColor?: string;
+  fontSize?: number;
+  defaultFontSize?: number;
+  onFontSizeChange?: (size: number) => void;
   onChange: (text: string, words: WordColor[]) => void;
   helperText?: string;
 }
@@ -31,6 +35,9 @@ export default function WordColorEditor({
   value,
   words,
   defaultColor = "#ffffff",
+  fontSize,
+  defaultFontSize = 52,
+  onFontSizeChange,
   onChange,
   helperText = "Click any word below to change its color or apply accent styling.",
 }: WordColorEditorProps) {
@@ -313,12 +320,31 @@ export default function WordColorEditor({
         </div>
       )}
 
+      {/* Optional Heading Font Size Control */}
+      {onFontSizeChange && (
+        <FontSizeSlider
+          label="Heading Font Size"
+          value={fontSize}
+          defaultValue={defaultFontSize}
+          min={24}
+          max={88}
+          onChange={onFontSizeChange}
+        />
+      )}
+
       {/* Live Preview Box */}
       <div className="rounded-lg bg-[#02060d] border border-slate-800 p-4 text-center space-y-1">
         <div className="text-[10px] font-mono uppercase tracking-wider text-cyan-400/80 mb-1">
-          LIVE PREVIEW (HOMEPAGE HEADING)
+          LIVE PREVIEW (HOMEPAGE HEADING{fontSize ? ` • ${fontSize}px` : ""})
         </div>
-        <div className="text-2xl sm:text-3xl font-bold tracking-tight">
+        <div
+          className="text-2xl sm:text-3xl font-bold tracking-tight leading-tight"
+          style={
+            fontSize
+              ? { fontSize: `clamp(20px, 4vw, ${fontSize}px)` }
+              : undefined
+          }
+        >
           <WordColoredHeading
             words={parsedWords}
             rawText={value}

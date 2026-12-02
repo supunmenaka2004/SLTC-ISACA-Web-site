@@ -111,7 +111,7 @@ export async function PUT(request: Request) {
     }
 
     const body = await request.json();
-    const { id, name, role, status, newPassword } = body;
+    const { id, name, email, role, status, newPassword } = body;
 
     if (!id) {
       return NextResponse.json({ error: "User ID required" }, { status: 400 });
@@ -133,6 +133,13 @@ export async function PUT(request: Request) {
     }
 
     if (name) user.name = name.trim();
+    if (email && email.trim().toLowerCase() !== user.email.toLowerCase()) {
+      const existing = db.users.find((u) => u.email.toLowerCase() === email.trim().toLowerCase() && u.id !== user.id);
+      if (existing) {
+        return NextResponse.json({ error: "A user with this email already exists" }, { status: 400 });
+      }
+      user.email = email.trim().toLowerCase();
+    }
     if (role) user.role = role;
     if (status) user.status = status;
 

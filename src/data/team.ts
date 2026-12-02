@@ -1,3 +1,5 @@
+import type { PhotoFraming } from "@/lib/photoFraming";
+
 export interface TeamMember {
   id: string;
   name: string;
@@ -9,6 +11,7 @@ export interface TeamMember {
     instagram?: string;
     github?: string;
   };
+  photoSettings?: PhotoFraming;
 }
 
 export const executiveMembers: TeamMember[] = [

@@ -13,15 +13,38 @@ import {
   MapPin,
   Palette,
   ExternalLink,
+  FileSpreadsheet,
+  Copy,
 } from "lucide-react";
 import Link from "next/link";
 import DirectImageUpload from "@/components/admin/DirectImageUpload";
 import { SiteSettings } from "@/server/db/schema";
 
+const APPS_SCRIPT_SNIPPET = `function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Submitted At", "Inquiry ID", "Name", "Email", "Subject", "Message", "Status"]);
+  }
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    data.submittedAt || new Date().toISOString(),
+    data.id || "",
+    data.name || "",
+    data.email || "",
+    data.subject || "",
+    data.message || "",
+    data.status || "unread"
+  ]);
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: "ok" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
 export default function SiteSettingsPage() {
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [copiedScript, setCopiedScript] = useState(false);
   const [message, setMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
 
   const showToast = (text: string, type: "success" | "error" = "success") => {
@@ -237,6 +260,66 @@ export default function SiteSettingsPage() {
             onChange={(e) => setSettings({ ...settings, address: e.target.value })}
             className="w-full bg-[#030712] border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
           />
+        </div>
+      </div>
+
+      {/* Google Sheets Contact Form Sync */}
+      <div className="bg-[#090f1d] border border-slate-800 rounded-xl p-6 space-y-4">
+        <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+          <h3 className="text-sm font-bold text-white flex items-center gap-2">
+            <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
+            <span>Google Sheets Contact Form Sync (isacasltc@gmail.com)</span>
+          </h3>
+          <span
+            className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded border ${
+              settings.googleSheetsWebhookUrl
+                ? "bg-emerald-950 text-emerald-300 border-emerald-500/40"
+                : "bg-slate-800 text-slate-400 border-slate-700"
+            }`}
+          >
+            {settings.googleSheetsWebhookUrl ? "Connected" : "Not Connected"}
+          </span>
+        </div>
+
+        <p className="text-xs text-slate-400 leading-relaxed">
+          Automatically append every Contact Us inquiry (Name, Email, Subject, Message, Timestamp) to a Google Sheet in{" "}
+          <span className="text-cyan-300 font-mono">isacasltc@gmail.com</span>.
+        </p>
+
+        <div>
+          <label className="block text-xs font-semibold text-slate-300 mb-1 font-mono uppercase">
+            Google Apps Script Web App URL
+          </label>
+          <input
+            type="url"
+            placeholder="https://script.google.com/macros/s/.../exec"
+            value={settings.googleSheetsWebhookUrl || ""}
+            onChange={(e) => setSettings({ ...settings, googleSheetsWebhookUrl: e.target.value })}
+            className="w-full bg-[#030712] border border-slate-700 rounded-lg p-2.5 text-xs text-white font-mono focus:outline-none focus:border-cyan-400"
+          />
+        </div>
+
+        <div className="p-4 rounded-lg bg-[#040914] border border-slate-800 space-y-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-cyan-400 font-semibold">
+              Apps Script Code (Extensions → Apps Script)
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard?.writeText(APPS_SCRIPT_SNIPPET);
+                setCopiedScript(true);
+                setTimeout(() => setCopiedScript(false), 2000);
+              }}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-cyan-300 font-mono"
+            >
+              <Copy className="w-3 h-3" />
+              <span>{copiedScript ? "Copied!" : "Copy Code"}</span>
+            </button>
+          </div>
+          <pre className="text-[11px] text-slate-300 font-mono overflow-x-auto leading-relaxed">
+            {APPS_SCRIPT_SNIPPET}
+          </pre>
         </div>
       </div>
 

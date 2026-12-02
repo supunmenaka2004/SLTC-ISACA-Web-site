@@ -35,7 +35,7 @@ export async function POST(request: Request) {
       name: name.trim(),
       category: category.trim(),
       description: description.trim(),
-      status: (status as ProjectItem["status"]) || "Active",
+      status: (status as ProjectItem["status"]) || "Coming Soon",
       technologies: Array.isArray(technologies) ? technologies : (technologies || "").split(",").map((t: string) => t.trim()).filter(Boolean),
       githubUrl: githubUrl?.trim() || undefined,
       demoUrl: demoUrl?.trim() || undefined,

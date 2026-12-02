@@ -3,22 +3,18 @@
 import { useEffect, useState } from "react";
 import CommitteeCard from "@/components/CommitteeCard";
 import { committeeData, CommitteeMember } from "@/data/committeeData";
-import { getPublicSiteData } from "@/lib/siteDataClient";
+import { observePublicSiteData } from "@/lib/siteDataClient";
 
 export default function CommitteePage() {
   const [membersList, setMembersList] = useState<CommitteeMember[]>(committeeData);
   const [activeCategory, setActiveCategory] = useState<string>("All");
 
   useEffect(() => {
-    async function loadLiveCommittee() {
-      try {
-        const data = await getPublicSiteData();
-        if (data?.committee && data.committee.length > 0) {
-          setMembersList(data.committee);
-        }
-      } catch {}
-    }
-    loadLiveCommittee();
+    return observePublicSiteData((data) => {
+      if (data?.committee && data.committee.length > 0) {
+        setMembersList(data.committee);
+      }
+    });
   }, []);
 
   const categories = ["All", "Executive", "Technical", "Operations"];

@@ -1,9 +1,25 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { TeamMember } from "@/data/team";
+import { getPhotoImageStyle } from "@/lib/photoFraming";
 
 export default function TeamMemberCard({ member }: { member: TeamMember }) {
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [member.image]);
+
+  const initials = member.name
+    .split(" ")
+    .filter(Boolean)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+
   return (
     <motion.div
       variants={{
@@ -14,14 +30,26 @@ export default function TeamMemberCard({ member }: { member: TeamMember }) {
       className="relative w-full aspect-[4/5] rounded-md overflow-hidden border border-slate-700/70 hover:border-cyan-500/50 shadow-lg hover:shadow-xl hover:shadow-black/40 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 cursor-pointer bg-[#080e1c] group"
     >
       {/* Full Card Background Photo */}
-      <img
-        src={member.image}
-        alt={member.name}
-        loading="eager"
-        decoding="async"
-        fetchPriority="high"
-        className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.025]"
-      />
+      {member.image && !imgError ? (
+        <div className="w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.025]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            key={member.image}
+            src={member.image}
+            alt={member.name}
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
+            style={getPhotoImageStyle(member.photoSettings)}
+            onError={() => setImgError(true)}
+            className="w-full h-full"
+          />
+        </div>
+      ) : (
+        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-900 via-[#0a1426] to-[#040812] text-cyan-400 font-mono font-black text-4xl">
+          <span>{initials || "IS"}</span>
+        </div>
+      )}
 
       {/* Dark Vignette Gradient Overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-[#050a14] via-[#050a14]/30 to-transparent opacity-85 transition-opacity duration-300 group-hover:opacity-95" />

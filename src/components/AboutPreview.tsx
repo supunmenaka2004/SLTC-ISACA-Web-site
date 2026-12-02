@@ -6,49 +6,56 @@ import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import WordColoredHeading from "./WordColoredHeading";
 import DynamicIcon from "./DynamicIcon";
-import { WordColor } from "@/server/db/schema";
-import { getPublicSiteData } from "@/lib/siteDataClient";
+import { WordColor, PhotoFraming } from "@/server/db/schema";
+import { getPhotoImageStyle, LANDSCAPE_PHOTO_FRAMING } from "@/lib/photoFraming";
+import { getBodyFontStyle, getResponsiveHeadingStyle } from "@/lib/typography";
+import { observePublicSiteData } from "@/lib/siteDataClient";
 
 export default function AboutPreview() {
   const [aboutConfig, setAboutConfig] = useState<{
     aboutPreviewTitle: string;
+    aboutPreviewTitleSize?: number;
     aboutPreviewTitleWords?: WordColor[];
     aboutPreviewKicker: string;
     aboutPreviewIcon: string;
     aboutPreviewDesc: string;
+    aboutPreviewDescSize?: number;
     aboutPreviewCtaText: string;
     aboutPreviewCtaLink: string;
     aboutPreviewImage: string;
+    aboutPreviewImageSettings?: PhotoFraming;
   }>({
     aboutPreviewTitle: "Who We Are",
+    aboutPreviewTitleSize: undefined,
     aboutPreviewTitleWords: undefined,
     aboutPreviewKicker: "ABOUT OUR ORGANIZATION",
     aboutPreviewIcon: "ShieldCheck",
     aboutPreviewDesc: "ISACA Student Group is an official university student organization dedicated to empowering students with practical cybersecurity knowledge, technical skills, ethical hacking awareness, and research opportunities. We bridge academic foundations with industry technology standards.",
+    aboutPreviewDescSize: undefined,
     aboutPreviewCtaText: "READ MORE ABOUT OUR MISSION",
     aboutPreviewCtaLink: "/about-us",
     aboutPreviewImage: "/about.jpg",
+    aboutPreviewImageSettings: undefined,
   });
 
   useEffect(() => {
-    async function loadAboutPreview() {
-      try {
-        const data = await getPublicSiteData();
-        if (data?.homepage) {
-          setAboutConfig({
-            aboutPreviewTitle: data.homepage.aboutPreviewTitle || "Who We Are",
-            aboutPreviewTitleWords: data.homepage.aboutPreviewTitleWords,
-            aboutPreviewKicker: data.homepage.aboutPreviewKicker || "ABOUT OUR ORGANIZATION",
-            aboutPreviewIcon: data.homepage.aboutPreviewIcon || "ShieldCheck",
-            aboutPreviewDesc: data.homepage.aboutPreviewDesc || "ISACA Student Group is an official university student organization dedicated to empowering students with practical cybersecurity knowledge, technical skills, ethical hacking awareness, and research opportunities. We bridge academic foundations with industry technology standards.",
-            aboutPreviewCtaText: data.homepage.aboutPreviewCtaText || "READ MORE ABOUT OUR MISSION",
-            aboutPreviewCtaLink: data.homepage.aboutPreviewCtaLink || "/about-us",
-            aboutPreviewImage: data.homepage.aboutPreviewImage || "/about.jpg",
-          });
-        }
-      } catch {}
-    }
-    loadAboutPreview();
+    return observePublicSiteData((data) => {
+      if (data?.homepage) {
+        setAboutConfig({
+          aboutPreviewTitle: data.homepage.aboutPreviewTitle || "Who We Are",
+          aboutPreviewTitleSize: data.homepage.aboutPreviewTitleSize,
+          aboutPreviewTitleWords: data.homepage.aboutPreviewTitleWords,
+          aboutPreviewKicker: data.homepage.aboutPreviewKicker || "ABOUT OUR ORGANIZATION",
+          aboutPreviewIcon: data.homepage.aboutPreviewIcon || "ShieldCheck",
+          aboutPreviewDesc: data.homepage.aboutPreviewDesc || "ISACA Student Group is an official university student organization dedicated to empowering students with practical cybersecurity knowledge, technical skills, ethical hacking awareness, and research opportunities. We bridge academic foundations with industry technology standards.",
+          aboutPreviewDescSize: data.homepage.aboutPreviewDescSize,
+          aboutPreviewCtaText: data.homepage.aboutPreviewCtaText || "READ MORE ABOUT OUR MISSION",
+          aboutPreviewCtaLink: data.homepage.aboutPreviewCtaLink || "/about-us",
+          aboutPreviewImage: data.homepage.aboutPreviewImage || "/about.jpg",
+          aboutPreviewImageSettings: data.homepage.aboutPreviewImageSettings,
+        });
+      }
+    });
   }, []);
 
   return (
@@ -78,7 +85,10 @@ export default function AboutPreview() {
             </div>
 
             {/* Prominent Large Heading with Word Colors */}
-            <h2 className="text-[2.65rem] sm:text-5xl lg:text-[54px] font-semibold tracking-[-0.045em] leading-[1.08]">
+            <h2
+              style={getResponsiveHeadingStyle(aboutConfig.aboutPreviewTitleSize)}
+              className="text-[2.65rem] sm:text-5xl lg:text-[54px] font-semibold tracking-[-0.045em] leading-[1.08]"
+            >
               <WordColoredHeading
                 words={aboutConfig.aboutPreviewTitleWords}
                 rawText={aboutConfig.aboutPreviewTitle || "Who We Are"}
@@ -90,7 +100,10 @@ export default function AboutPreview() {
             <div className="h-px w-16 bg-cyan-400/80 my-5" />
 
             {/* Paragraph with Refined Spacing */}
-            <p className="text-slate-300 text-base sm:text-[17px] leading-[1.85] font-normal mt-1 max-w-[39rem]">
+            <p
+              style={getBodyFontStyle(aboutConfig.aboutPreviewDescSize)}
+              className="text-slate-300 text-base sm:text-[17px] leading-[1.85] font-normal mt-1 max-w-[39rem]"
+            >
               {aboutConfig.aboutPreviewDesc}
             </p>
 
@@ -115,11 +128,15 @@ export default function AboutPreview() {
             className="lg:col-span-6 w-full lg:pl-4"
           >
             <div className="relative w-full aspect-[4/3] overflow-hidden border border-slate-700/70 bg-slate-900 shadow-[0_24px_70px_-35px_rgba(0,0,0,0.9)] group">
-              <img
-                src={aboutConfig.aboutPreviewImage}
-                alt="ISACA Student Group Cybersecurity Team at Sri Lanka Technology Campus"
-                className="w-full h-full object-cover block transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.015]"
-              />
+              <div className="w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.015]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={aboutConfig.aboutPreviewImage}
+                  alt="ISACA Student Group Cybersecurity Team at Sri Lanka Technology Campus"
+                  style={getPhotoImageStyle(aboutConfig.aboutPreviewImageSettings, LANDSCAPE_PHOTO_FRAMING)}
+                  className="w-full h-full block"
+                />
+              </div>
             </div>
           </motion.div>
 

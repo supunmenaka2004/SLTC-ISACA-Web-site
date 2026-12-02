@@ -4,6 +4,47 @@ import { getDb, saveDb } from "@/server/db";
 import { getSession } from "@/server/auth";
 import { ContactMessage } from "@/server/db/schema";
 
+/**
+ * Forward contact inquiry payload to a configured Google Apps Script Web App URL
+ * so submissions append directly to the organization's Google Sheet.
+ */
+async function syncInquiryToGoogleSheet(webhookUrl: string, inquiry: ContactMessage): Promise<boolean> {
+  const trimmed = webhookUrl.trim();
+  if (!trimmed.startsWith("https://")) return false;
+
+  try {
+    const res = await fetch(trimmed, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: inquiry.id,
+        submittedAt: inquiry.createdAt,
+        name: inquiry.name,
+        email: inquiry.email,
+        studentId: inquiry.studentId || "",
+        subject: inquiry.subject || "",
+        message: inquiry.message,
+        status: inquiry.status,
+      }),
+      redirect: "follow",
+      signal: AbortSignal.timeout(8000),
+    });
+
+    if (!res.ok) return false;
+    const text = await res.text();
+    try {
+      const parsed = JSON.parse(text);
+      return parsed?.status === "ok" || parsed?.success === true;
+    } catch {
+      console.warn("Google Sheets webhook returned non-JSON response (check Apps Script deployment access = Anyone)");
+      return false;
+    }
+  } catch (err) {
+    console.warn("Google Sheets webhook sync warning:", err);
+    return false;
+  }
+}
+
 // Public message submission
 export async function POST(request: Request) {
   try {
@@ -34,7 +75,24 @@ export async function POST(request: Request) {
     db.messages.unshift(newMessage);
     await saveDb(db);
 
-    return NextResponse.json({ success: true, message: "Inquiry received successfully", id: newMessage.id }, { status: 201 });
+    const webhookUrl =
+      db.siteSettings?.googleSheetsWebhookUrl?.trim() ||
+      process.env.GOOGLE_SHEETS_WEBHOOK_URL?.trim();
+
+    let syncedToSheet = false;
+    if (webhookUrl) {
+      syncedToSheet = await syncInquiryToGoogleSheet(webhookUrl, newMessage);
+    }
+
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Inquiry received successfully",
+        id: newMessage.id,
+        syncedToSheet,
+      },
+      { status: 201 }
+    );
   } catch (error) {
     console.error("Public contact submit error:", error);
     return NextResponse.json({ error: "Failed to submit inquiry" }, { status: 500 });

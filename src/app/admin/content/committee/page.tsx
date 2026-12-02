@@ -1,20 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Users,
   Plus,
   Trash2,
-  Edit2,
   CheckCircle,
   AlertCircle,
   X,
   ArrowUp,
   ArrowDown,
-  Mail,
   Search,
+  Camera,
+  RefreshCw,
 } from "lucide-react";
 import DirectImageUpload from "@/components/admin/DirectImageUpload";
+import PhotoFramingControls from "@/components/admin/PhotoFramingControls";
+import { uploadImageFile } from "@/lib/mediaUpload";
+import {
+  DEFAULT_PHOTO_FRAMING,
+  getPhotoImageStyle,
+  PhotoFraming,
+} from "@/lib/photoFraming";
 import { CommitteeMember } from "@/server/db/schema";
 
 export default function CommitteeManagementPage() {
@@ -22,9 +29,13 @@ export default function CommitteeManagementPage() {
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [uploadingMemberId, setUploadingMemberId] = useState<string | null>(null);
+  const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
   const [modalOpen, setModalOpen] = useState(false);
   const [editingMember, setEditingMember] = useState<CommitteeMember | null>(null);
   const [message, setMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
+  const quickPhotoInputRef = useRef<HTMLInputElement>(null);
+  const quickTargetMemberRef = useRef<CommitteeMember | null>(null);
 
   // Form State
   const [name, setName] = useState("");
@@ -32,11 +43,26 @@ export default function CommitteeManagementPage() {
   const [initials, setInitials] = useState("");
   const [category, setCategory] = useState<CommitteeMember["category"]>("Executive");
   const [bio, setBio] = useState("");
-  const [email, setEmail] = useState("");
-  const [linkedin, setLinkedin] = useState("https://linkedin.com");
-  const [github, setGithub] = useState("");
-  const [instagram, setInstagram] = useState("");
+  const [linkedin, setLinkedin] = useState("");
   const [image, setImage] = useState("");
+  const [photoZoom, setPhotoZoom] = useState<number>(DEFAULT_PHOTO_FRAMING.zoom);
+  const [photoPosX, setPhotoPosX] = useState<number>(DEFAULT_PHOTO_FRAMING.posX);
+  const [photoPosY, setPhotoPosY] = useState<number>(DEFAULT_PHOTO_FRAMING.posY);
+  const [photoFit, setPhotoFit] = useState<"cover" | "contain">(DEFAULT_PHOTO_FRAMING.fit);
+
+  const currentPhotoSettings: PhotoFraming = {
+    zoom: photoZoom,
+    posX: photoPosX,
+    posY: photoPosY,
+    fit: photoFit,
+  };
+
+  const resetPhotoFraming = () => {
+    setPhotoZoom(DEFAULT_PHOTO_FRAMING.zoom);
+    setPhotoPosX(DEFAULT_PHOTO_FRAMING.posX);
+    setPhotoPosY(DEFAULT_PHOTO_FRAMING.posY);
+    setPhotoFit(DEFAULT_PHOTO_FRAMING.fit);
+  };
 
   const showToast = (text: string, type: "success" | "error" = "success") => {
     setMessage({ text, type });
@@ -68,11 +94,9 @@ export default function CommitteeManagementPage() {
     setInitials("");
     setCategory("Executive");
     setBio("");
-    setEmail("committee@isacaclub.org");
-    setLinkedin("https://linkedin.com");
-    setGithub("");
-    setInstagram("");
+    setLinkedin("");
     setImage("");
+    resetPhotoFraming();
     setModalOpen(true);
   };
 
@@ -83,12 +107,53 @@ export default function CommitteeManagementPage() {
     setInitials(m.initials);
     setCategory(m.category);
     setBio(m.bio);
-    setEmail(m.email);
-    setLinkedin(m.linkedin);
-    setGithub(m.github || "");
-    setInstagram(m.instagram || "");
+    setLinkedin(m.linkedin || "");
     setImage(m.image || "");
+    setPhotoZoom(m.photoSettings?.zoom ?? DEFAULT_PHOTO_FRAMING.zoom);
+    setPhotoPosX(m.photoSettings?.posX ?? DEFAULT_PHOTO_FRAMING.posX);
+    setPhotoPosY(m.photoSettings?.posY ?? DEFAULT_PHOTO_FRAMING.posY);
+    setPhotoFit(m.photoSettings?.fit ?? DEFAULT_PHOTO_FRAMING.fit);
     setModalOpen(true);
+  };
+
+  const triggerQuickPhotoUpload = (member: CommitteeMember) => {
+    quickTargetMemberRef.current = member;
+    quickPhotoInputRef.current?.click();
+  };
+
+  const handleQuickPhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    const targetMember = quickTargetMemberRef.current;
+    if (!file || !targetMember) return;
+
+    setUploadingMemberId(targetMember.id);
+    try {
+      const uploadedUrl = await uploadImageFile(file, "committee", targetMember.name);
+      const res = await fetch("/api/admin/content/committee", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: targetMember.id, image: uploadedUrl }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Failed to update member photograph");
+      }
+
+      setBrokenImages((prev) => {
+        const next = { ...prev };
+        delete next[`${targetMember.id}:${uploadedUrl}`];
+        return next;
+      });
+      showToast(`Photo updated for '${targetMember.name}'! Live on public website.`);
+      await loadCommittee();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to upload photo", "error");
+    } finally {
+      setUploadingMemberId(null);
+      quickTargetMemberRef.current = null;
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -101,11 +166,12 @@ export default function CommitteeManagementPage() {
       initials: initials.trim() || name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 3),
       category,
       bio: bio.trim(),
-      email: email.trim(),
+      email: "",
       linkedin: linkedin.trim(),
-      github: github.trim() || undefined,
-      instagram: instagram.trim() || undefined,
-      image: image.trim() || undefined,
+      github: "",
+      instagram: "",
+      image: image.trim(),
+      photoSettings: currentPhotoSettings,
     };
 
     try {
@@ -304,70 +370,128 @@ export default function CommitteeManagementPage() {
 
       {/* Member Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filtered.map((member, index) => (
-          <div
-            key={member.id}
-            className="bg-[#090f1d] border border-slate-800 rounded-xl p-5 flex flex-col justify-between hover:border-cyan-500/40 transition-all shadow-md group"
-          >
-            <div>
-              <div className="flex items-start justify-between gap-3 mb-3">
-                <div className="w-12 h-12 rounded-lg bg-cyan-950 border border-cyan-500/30 text-cyan-300 flex items-center justify-center font-bold text-sm uppercase shrink-0">
-                  {member.initials || "IS"}
-                </div>
-                <div className="flex items-center gap-1">
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300 uppercase">
-                    {member.category}
-                  </span>
-                  <div className="flex items-center">
-                    <button
-                      type="button"
-                      disabled={index === 0}
-                      onClick={() => moveOrder(index, "up")}
-                      className="p-1 text-slate-500 hover:text-white disabled:opacity-30"
-                      title="Move Up"
+        {filtered.map((member, index) => {
+          const imageKey = `${member.id}:${member.image || ""}`;
+          const hasValidImage = Boolean(member.image) && !brokenImages[imageKey];
+          const isUploadingThis = uploadingMemberId === member.id;
+
+          return (
+            <div
+              key={member.id}
+              className="bg-[#090f1d] border border-slate-800 rounded-xl p-5 flex flex-col justify-between hover:border-cyan-500/40 transition-all shadow-md group"
+            >
+              <div>
+                <div className="flex items-start justify-between gap-3 mb-3">
+                  {/* Clickable Member Photo / Avatar */}
+                  <button
+                    type="button"
+                    onClick={() => triggerQuickPhotoUpload(member)}
+                    disabled={isUploadingThis}
+                    title="Click to upload or change member photo"
+                    className="relative w-14 h-14 rounded-xl overflow-hidden bg-cyan-950 border border-cyan-500/30 text-cyan-300 flex items-center justify-center font-bold text-sm uppercase shrink-0 group/avatar cursor-pointer hover:border-cyan-400 transition-colors"
+                  >
+                    {hasValidImage ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        key={member.image}
+                        src={member.image}
+                        alt={member.name}
+                        style={getPhotoImageStyle(member.photoSettings)}
+                        className="w-full h-full"
+                        onError={() =>
+                          setBrokenImages((prev) => ({ ...prev, [imageKey]: true }))
+                        }
+                      />
+                    ) : (
+                      <span>{member.initials || "IS"}</span>
+                    )}
+
+                    <div
+                      className={`absolute inset-0 bg-slate-950/75 flex flex-col items-center justify-center transition-opacity ${
+                        isUploadingThis
+                          ? "opacity-100"
+                          : "opacity-0 group-hover/avatar:opacity-100"
+                      }`}
                     >
-                      <ArrowUp className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={index === committee.length - 1}
-                      onClick={() => moveOrder(index, "down")}
-                      className="p-1 text-slate-500 hover:text-white disabled:opacity-30"
-                      title="Move Down"
-                    >
-                      <ArrowDown className="w-3.5 h-3.5" />
-                    </button>
+                      {isUploadingThis ? (
+                        <RefreshCw className="w-4 h-4 text-cyan-300 animate-spin" />
+                      ) : (
+                        <Camera className="w-4 h-4 text-cyan-300" />
+                      )}
+                    </div>
+                  </button>
+
+                  <div className="flex items-center gap-1">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-cyan-300 uppercase">
+                      {member.category}
+                    </span>
+                    <div className="flex items-center">
+                      <button
+                        type="button"
+                        disabled={index === 0}
+                        onClick={() => moveOrder(index, "up")}
+                        className="p-1 text-slate-500 hover:text-white disabled:opacity-30"
+                        title="Move Up"
+                      >
+                        <ArrowUp className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={index === committee.length - 1}
+                        onClick={() => moveOrder(index, "down")}
+                        className="p-1 text-slate-500 hover:text-white disabled:opacity-30"
+                        title="Move Down"
+                      >
+                        <ArrowDown className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                 </div>
+
+                <h4 className="text-base font-bold text-white">{member.name}</h4>
+                <p className="text-xs text-cyan-400 font-mono font-medium">{member.position}</p>
+                <p className="text-xs text-slate-300 mt-2 line-clamp-3 leading-relaxed">{member.bio}</p>
               </div>
 
-              <h4 className="text-base font-bold text-white">{member.name}</h4>
-              <p className="text-xs text-cyan-400 font-mono font-medium">{member.position}</p>
-              <p className="text-xs text-slate-300 mt-2 line-clamp-3 leading-relaxed">{member.bio}</p>
-            </div>
-
-            <div className="pt-4 mt-4 border-t border-slate-800/80 flex items-center justify-between">
-              <span className="text-[10px] text-slate-500 font-mono truncate max-w-[150px]">{member.email}</span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => openEditModal(member)}
-                  className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-cyan-300 font-semibold"
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(member.id, member.name)}
-                  className="p-1 text-slate-500 hover:text-rose-400"
-                  title="Delete"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
+              <div className="pt-4 mt-4 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                <span className="text-[10px] text-slate-500 font-mono truncate max-w-[130px]">
+                  {member.linkedin ? member.linkedin.replace(/^https?:\/\/(www\.)?/, "") : "No LinkedIn"}
+                </span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    disabled={isUploadingThis}
+                    onClick={() => triggerQuickPhotoUpload(member)}
+                    className="px-2.5 py-1 rounded bg-cyan-950/70 hover:bg-cyan-900/80 border border-cyan-500/30 text-xs text-cyan-300 font-semibold flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                    title="Upload or change photo"
+                  >
+                    {isUploadingThis ? (
+                      <RefreshCw className="w-3 h-3 animate-spin" />
+                    ) : (
+                      <Camera className="w-3 h-3" />
+                    )}
+                    <span>{isUploadingThis ? "Saving..." : hasValidImage ? "Change Photo" : "Upload Photo"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openEditModal(member)}
+                    className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-cyan-300 font-semibold cursor-pointer"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(member.id, member.name)}
+                    className="p-1 text-slate-500 hover:text-rose-400 cursor-pointer"
+                    title="Delete"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Member Edit / Add Modal */}
@@ -390,22 +514,62 @@ export default function CommitteeManagementPage() {
                   <span className="text-[11px] font-mono uppercase tracking-wider text-cyan-400 font-semibold">
                     Live Member Preview
                   </span>
-                  <span className="text-[10px] text-slate-400 font-mono">Live appearance</span>
+                  <span className="text-[10px] text-slate-400 font-mono">Avatar &amp; Public Card</span>
                 </div>
-                <div className="max-w-xs mx-auto p-4 rounded-xl bg-[#0a1122] border border-slate-800 flex flex-col items-center text-center">
-                  <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-cyan-400/50 shadow-md mb-2 bg-slate-800 flex items-center justify-center font-bold text-white text-sm">
-                    {image ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={image} alt="Preview" className="w-full h-full object-cover" />
-                    ) : (
-                      <span>{initials || "IS"}</span>
-                    )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                  {/* Avatar Preview */}
+                  <div className="p-4 rounded-xl bg-[#0a1122] border border-slate-800 flex flex-col items-center text-center">
+                    <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-cyan-400/50 shadow-md mb-2 bg-slate-900 flex items-center justify-center font-bold text-white text-sm">
+                      {image && !brokenImages[`preview:${image}`] ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          key={image}
+                          src={image}
+                          alt="Preview"
+                          style={getPhotoImageStyle(currentPhotoSettings)}
+                          className="w-full h-full"
+                          onError={() =>
+                            setBrokenImages((prev) => ({ ...prev, [`preview:${image}`]: true }))
+                          }
+                        />
+                      ) : (
+                        <span>{initials || "IS"}</span>
+                      )}
+                    </div>
+                    <h3 className="font-bold text-white text-sm">{name || "Member Name"}</h3>
+                    <span className="text-xs text-cyan-400 font-mono">{position || "Executive Position"}</span>
+                    <span className="mt-1 text-[10px] px-2 py-0.5 rounded bg-cyan-950 border border-cyan-500/30 text-cyan-300 font-mono uppercase">
+                      {category}
+                    </span>
                   </div>
-                  <h3 className="font-bold text-white text-sm">{name || "Member Name"}</h3>
-                  <span className="text-xs text-cyan-400 font-mono">{position || "Executive Position"}</span>
-                  <span className="mt-1 text-[10px] px-2 py-0.5 rounded bg-cyan-950 border border-cyan-500/30 text-cyan-300 font-mono uppercase">
-                    {category}
-                  </span>
+
+                  {/* Public Portrait Card Preview */}
+                  <div className="w-36 mx-auto aspect-[4/5] rounded-lg overflow-hidden border border-slate-700/80 bg-[#080e1c] relative shadow-md">
+                    {image && !brokenImages[`preview:${image}`] ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        key={`card-${image}`}
+                        src={image}
+                        alt="Card Preview"
+                        style={getPhotoImageStyle(currentPhotoSettings)}
+                        className="w-full h-full"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-cyan-400 font-mono font-bold text-xl">
+                        {initials || "IS"}
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#050a14] via-transparent to-transparent pointer-events-none" />
+                    <div className="absolute inset-x-0 bottom-0 p-2.5 text-left">
+                      <div className="text-[9px] text-cyan-300 font-mono uppercase truncate">
+                        {position || "Position"}
+                      </div>
+                      <div className="text-xs font-bold text-white truncate">
+                        {name || "Member Name"}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -415,8 +579,21 @@ export default function CommitteeManagementPage() {
                 onChange={setImage}
                 category="committee"
                 label="Profile Photograph"
-                aspectHint="Square photo recommended, up to 5MB"
+                aspectHint="Square or portrait photo, up to 5MB"
               />
+
+              {/* Photo Size & Framing Controls */}
+              {image && (
+                <PhotoFramingControls
+                  value={currentPhotoSettings}
+                  onChange={(next) => {
+                    setPhotoZoom(next.zoom ?? DEFAULT_PHOTO_FRAMING.zoom);
+                    setPhotoPosX(next.posX ?? DEFAULT_PHOTO_FRAMING.posX);
+                    setPhotoPosY(next.posY ?? DEFAULT_PHOTO_FRAMING.posY);
+                    setPhotoFit(next.fit ?? DEFAULT_PHOTO_FRAMING.fit);
+                  }}
+                />
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -478,50 +655,15 @@ export default function CommitteeManagementPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1 font-mono uppercase">Official Email</label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-[#030712] border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1 font-mono uppercase">LinkedIn URL</label>
-                  <input
-                    type="text"
-                    value={linkedin}
-                    onChange={(e) => setLinkedin(e.target.value)}
-                    className="w-full bg-[#030712] border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1 font-mono uppercase">GitHub URL (Optional)</label>
-                  <input
-                    type="text"
-                    value={github}
-                    placeholder="https://github.com/..."
-                    onChange={(e) => setGithub(e.target.value)}
-                    className="w-full bg-[#030712] border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1 font-mono uppercase">Instagram URL (Optional)</label>
-                  <input
-                    type="text"
-                    value={instagram}
-                    placeholder="https://instagram.com/..."
-                    onChange={(e) => setInstagram(e.target.value)}
-                    className="w-full bg-[#030712] border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
-                  />
-                </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1 font-mono uppercase">LinkedIn URL</label>
+                <input
+                  type="url"
+                  value={linkedin}
+                  placeholder="https://linkedin.com/in/..."
+                  onChange={(e) => setLinkedin(e.target.value)}
+                  className="w-full bg-[#030712] border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
+                />
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
@@ -543,6 +685,15 @@ export default function CommitteeManagementPage() {
           </div>
         </div>
       )}
+
+      {/* Hidden quick photo file picker for card-level uploads */}
+      <input
+        ref={quickPhotoInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/svg+xml,image/x-icon"
+        onChange={handleQuickPhotoChange}
+        className="hidden"
+      />
     </div>
   );
 }

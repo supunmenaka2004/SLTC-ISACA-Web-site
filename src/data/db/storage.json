@@ -9,7 +9,7 @@
       "role": "SUPER_ADMIN",
       "status": "ACTIVE",
       "createdAt": "2026-11-06T09:20:54.731Z",
-      "lastLoginAt": "2026-11-06T18:04:06.838Z"
+      "lastLoginAt": "2026-12-02T08:12:30.117Z"
     },
     {
       "id": "usr-chief-1",
@@ -53,7 +53,7 @@
       "role": "CONTENT_ADMIN",
       "status": "ACTIVE",
       "createdAt": "2026-11-06T10:52:33.370Z",
-      "lastLoginAt": "2026-11-06T17:58:18.844Z"
+      "lastLoginAt": "2026-11-06T18:18:28.052Z"
     },
     {
       "id": "usr-viewer-1",
@@ -93,7 +93,8 @@
       "github": "https://github.com",
       "youtube": "https://youtube.com",
       "instagram": "https://instagram.com"
-    }
+    },
+    "googleSheetsWebhookUrl": "https://script.google.com/macros/s/AKfycbw5n02Zp0qV7eG1GDDfdHGIyLUuOErGsZ0V6gyGnFJmJGbTnGLvQQ-3ozDoD1ZLQIHDGg/exec"
   },
   "theme": {
     "id": "theme-default",
@@ -407,6 +408,78 @@
   ],
   "media": [
     {
+      "id": "med-1796142957369-c06b89",
+      "filename": "WhatsApp_Image_2026-12-01_at_9_46_56_PM-1796142957366-95cd79.jpeg",
+      "originalName": "WhatsApp Image 2026-12-01 at 9.46.56 PM.jpeg",
+      "mimeType": "image/jpeg",
+      "size": 76353,
+      "url": "/uploads/WhatsApp_Image_2026-12-01_at_9_46_56_PM-1796142957366-95cd79.jpeg",
+      "altText": "WhatsApp Image 2026-12-01 at 9.46.56 PM",
+      "category": "committee",
+      "uploadedBy": "SLTC ISACA Super Admin",
+      "uploadedAt": "2026-12-01T16:35:57.369Z"
+    },
+    {
+      "id": "med-1796141958431-9bc9da",
+      "filename": "808450722_1542061541273859_4610978514211104214_n-1796141958429-987b29.jpg",
+      "originalName": "808450722_1542061541273859_4610978514211104214_n.jpg",
+      "mimeType": "image/jpeg",
+      "size": 169329,
+      "url": "/uploads/808450722_1542061541273859_4610978514211104214_n-1796141958429-987b29.jpg",
+      "altText": "808450722_1542061541273859_4610978514211104214_n",
+      "category": "committee",
+      "uploadedBy": "SLTC ISACA Super Admin",
+      "uploadedAt": "2026-12-01T16:19:18.431Z"
+    },
+    {
+      "id": "med-1796141501543-d97681",
+      "filename": "WhatsApp_Image_2026-12-01_at_9_08_27_PM-1796141501542-aee45b.jpeg",
+      "originalName": "WhatsApp Image 2026-12-01 at 9.08.27 PM.jpeg",
+      "mimeType": "image/jpeg",
+      "size": 112219,
+      "url": "/uploads/WhatsApp_Image_2026-12-01_at_9_08_27_PM-1796141501542-aee45b.jpeg",
+      "altText": "WhatsApp Image 2026-12-01 at 9.08.27 PM",
+      "category": "committee",
+      "uploadedBy": "SLTC ISACA Super Admin",
+      "uploadedAt": "2026-12-01T16:11:41.544Z"
+    },
+    {
+      "id": "med-1796141386263-0984cd",
+      "filename": "Screenshot_2026-12-01_213831-1796141386261-f3f91d.png",
+      "originalName": "Screenshot 2026-12-01 213831.png",
+      "mimeType": "image/png",
+      "size": 600920,
+      "url": "/uploads/Screenshot_2026-12-01_213831-1796141386261-f3f91d.png",
+      "altText": "Screenshot 2026-12-01 213831",
+      "category": "committee",
+      "uploadedBy": "SLTC ISACA Super Admin",
+      "uploadedAt": "2026-12-01T16:09:46.263Z"
+    },
+    {
+      "id": "med-1796141339218-694bdc",
+      "filename": "Screenshot_2026-12-01_213831-1796141339215-769ac2.png",
+      "originalName": "Screenshot 2026-12-01 213831.png",
+      "mimeType": "image/png",
+      "size": 600920,
+      "url": "/uploads/Screenshot_2026-12-01_213831-1796141339215-769ac2.png",
+      "altText": "Screenshot 2026-12-01 213831",
+      "category": "committee",
+      "uploadedBy": "SLTC ISACA Super Admin",
+      "uploadedAt": "2026-12-01T16:08:59.218Z"
+    },
+    {
+      "id": "med-1796141224505-b6a271",
+      "filename": "Profile_jpg-1796141224502-a27937.jpeg",
+      "originalName": "Profile.jpg.jpeg",
+      "mimeType": "image/jpeg",
+      "size": 964356,
+      "url": "/uploads/Profile_jpg-1796141224502-a27937.jpeg",
+      "altText": "Profile.jpg",
+      "category": "committee",
+      "uploadedBy": "SLTC ISACA Super Admin",
+      "uploadedAt": "2026-12-01T16:07:04.506Z"
+    },
+    {
       "id": "med-1793976607874-d0bba4",
       "filename": "Screenshot_2026-11-06_201930-1793976607873-c19e51.png",
       "originalName": "Screenshot 2026-11-06 201930.png",
@@ -482,45 +555,58 @@
   "committee": [
     {
       "id": "com-pres-1",
-      "name": "Kavindu Perera",
+      "name": "Shakya Sanketh",
       "position": "President",
       "initials": "KP",
       "category": "Executive",
       "bio": "Updated from Committee side: Synchronized seamlessly!",
       "linkedin": "https://linkedin.com",
-      "github": "https://github.com",
-      "email": "kavindu.perera@isacaclub.org",
-      "image": "/uploads/Nisal_Samarasinghe-1793968085598-296bbe.jpg",
+      "github": "",
+      "email": "",
+      "image": "/uploads/Screenshot_2026-12-01_213831-1796141386261-f3f91d.png",
       "order": 1,
       "archived": false,
-      "instagram": "https://instagram.com"
+      "instagram": "",
+      "photoSettings": {
+        "zoom": 1,
+        "posX": 50,
+        "posY": 15,
+        "fit": "cover"
+      }
     },
     {
       "id": "com-vp-1",
-      "name": "Dilini Fernando",
+      "name": "Kalindu Himasara",
       "position": "Vice President",
       "initials": "DF",
       "category": "Executive",
       "bio": "Coordinating strategic initiatives, ethical hacking workshops, and student research mentorship.",
       "linkedin": "https://linkedin.com",
       "email": "dilini.fernando@isacaclub.org",
-      "image": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80",
+      "image": "/uploads/Profile_jpg-1796141224502-a27937.jpeg",
       "order": 2,
       "archived": false
     },
     {
       "id": "com-sec-1",
-      "name": "Thisara Jayasinghe",
+      "name": "Chamoda Dulhari",
       "position": "Secretary",
       "initials": "TJ",
       "category": "Executive",
       "bio": "Managing organizational operations, official communications, and chapter administrative governance.",
       "linkedin": "https://linkedin.com",
-      "github": "https://github.com",
-      "email": "thisara.jayasinghe@isacaclub.org",
-      "image": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80",
+      "github": "",
+      "email": "",
+      "image": "/uploads/WhatsApp_Image_2026-12-01_at_9_46_56_PM-1796142957366-95cd79.jpeg",
       "order": 3,
-      "archived": false
+      "archived": false,
+      "instagram": "",
+      "photoSettings": {
+        "zoom": 1.2,
+        "posX": 37,
+        "posY": 73,
+        "fit": "cover"
+      }
     },
     {
       "id": "com-asst-sec-1",
@@ -537,210 +623,88 @@
     },
     {
       "id": "com-treas-1",
-      "name": "Nethmi Silva",
+      "name": "Malitha Gayashan",
       "position": "Treasurer",
       "initials": "NS",
       "category": "Executive",
       "bio": "Overseeing financial planning, event sponsorships, and resource allocation for club projects.",
       "linkedin": "https://linkedin.com",
-      "email": "nethmi.silva@isacaclub.org",
-      "image": "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=600&q=80",
+      "email": "",
+      "image": "/uploads/WhatsApp_Image_2026-12-01_at_9_08_27_PM-1796141501542-aee45b.jpeg",
       "order": 5,
-      "archived": false
-    },
-    {
-      "id": "com-asst-treas-1",
-      "name": "Kusal Gunaratne",
-      "position": "Assistant Treasurer",
-      "initials": "KG",
-      "category": "Executive",
-      "bio": "Assisting with club financial audits, budget tracking, and event sponsorship accounts.",
-      "linkedin": "https://linkedin.com",
-      "github": "https://github.com",
-      "email": "kusal.gunaratne@isacaclub.org",
-      "image": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80",
-      "order": 6,
-      "archived": false
+      "archived": false,
+      "github": "",
+      "instagram": "",
+      "photoSettings": {
+        "zoom": 1.35,
+        "posX": 45,
+        "posY": 12,
+        "fit": "cover"
+      }
     },
     {
       "id": "com-webmaster-1",
-      "name": "Sanju Kulatunga",
+      "name": "Supun Menaka",
       "position": "Web Master",
       "initials": "SK",
-      "category": "Technical",
+      "category": "Executive",
       "bio": "Developing and maintaining the official ISACA Web portal, CTF platform, and digital systems.",
       "linkedin": "https://linkedin.com",
-      "github": "https://github.com",
-      "email": "sanju.kulatunga@isacaclub.org",
-      "image": "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80",
+      "github": "",
+      "email": "",
+      "image": "/uploads/808450722_1542061541273859_4610978514211104214_n-1796141958429-987b29.jpg",
       "order": 7,
-      "archived": false
-    },
-    {
-      "id": "com-tech-1",
-      "name": "Ruwan Senanayake",
-      "position": "Technical Lead",
-      "initials": "RS",
-      "category": "Technical",
-      "bio": "Architecting CTF competitions, hands-on lab environments, and technical infrastructure.",
-      "linkedin": "https://linkedin.com",
-      "github": "https://github.com",
-      "email": "ruwan.senanayake@isacaclub.org",
-      "image": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=80",
-      "order": 8,
-      "archived": false
-    },
-    {
-      "id": "com-event-1",
-      "name": "Anurangi Abeyratne",
-      "position": "Event Coordinator",
-      "initials": "AA",
-      "category": "Operations",
-      "bio": "Organizing guest speaker seminars, cyber summits, and university-wide hackathons.",
-      "linkedin": "https://linkedin.com",
-      "email": "anurangi.abeyratne@isacaclub.org",
-      "image": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80",
-      "order": 9,
-      "archived": false
+      "archived": false,
+      "instagram": "",
+      "photoSettings": {
+        "zoom": 1.3,
+        "posX": 36,
+        "posY": 8,
+        "fit": "cover"
+      }
     }
   ],
   "projects": [
     {
       "id": "proj-1",
-      "name": "ISACA CTF Competition Platform",
-      "category": "Competition Portal",
-      "description": "A custom web application built to host university Jeopardy-style cybersecurity competitions, featuring challenge scoring, flag verification, and live scoreboards.",
-      "status": "Active",
-      "technologies": [
-        "Next.js",
-        "TypeScript",
-        "Docker",
-        "Tailwind CSS"
-      ],
-      "githubUrl": "https://github.com",
-      "demoUrl": "https://ctf.isacaclub.org",
+      "name": "Explore Your Career in IT & Cybersecurity",
+      "category": "Workshop",
+      "description": "Discover the exciting career opportunities in Information Technology and Cybersecurity. This session aims to introduce students to potential career paths, industry expectations, and the skills needed to build a successful professional future.",
+      "status": "Coming Soon",
+      "technologies": [],
       "order": 1,
       "archived": false
     },
     {
       "id": "proj-2",
-      "name": "Student Cyber Awareness Portal",
-      "category": "Education Platform",
-      "description": "An educational web portal offering interactive learning modules, phishing awareness guidance, and password security tips for students.",
-      "status": "Active",
-      "technologies": [
-        "React",
-        "TypeScript",
-        "Node.js",
-        "PostgreSQL"
-      ],
-      "githubUrl": "https://github.com",
+      "name": "SLTC Cybersecurity Challenge",
+      "category": "Competition",
+      "description": "Put your cybersecurity skills to the test! The Internal CTF is an exclusive competition for SLTC students, designed to challenge their technical knowledge, problem-solving abilities, and practical cybersecurity skills through hands-on challenges in areas such as cryptography, web security, and digital forensics.",
+      "status": "Coming Soon",
+      "technologies": [],
       "order": 2,
       "archived": false
     },
     {
       "id": "proj-3",
-      "name": "Automated Repository Security Audit Tool",
-      "category": "Security Tool",
-      "description": "A lightweight static analysis tool designed to scan code repositories for exposed secrets, outdated dependencies, and security misconfigurations.",
-      "status": "Ongoing",
-      "technologies": [
-        "Python",
-        "Go",
-        "Git API"
-      ],
-      "githubUrl": "https://github.com",
+      "name": "ZERO-DAY – Interuniversity CTF Challenge",
+      "category": "Competition",
+      "description": "Get ready to compete, collaborate, and conquer! ZERO-DAY is an interuniversity Capture The Flag competition that brings together cybersecurity enthusiasts from different universities to tackle real-world-inspired security challenges, showcase their skills, and connect with like-minded individuals.",
+      "status": "Coming Soon",
+      "technologies": [],
       "order": 3,
-      "archived": false
-    },
-    {
-      "id": "proj-4",
-      "name": "Network Traffic & Intrusion Simulation Sandbox",
-      "category": "Research Lab",
-      "description": "A controlled laboratory environment for analyzing network packet captures, testing Suricata IDS rules, and auditing security log events.",
-      "status": "Completed",
-      "technologies": [
-        "Suricata",
-        "Wireshark",
-        "Linux",
-        "Bash"
-      ],
-      "githubUrl": "https://github.com",
-      "order": 4,
-      "archived": false
-    },
-    {
-      "id": "proj-5",
-      "name": "Threat Intelligence Feed Aggregator",
-      "category": "Threat Research",
-      "description": "A research project that aggregates public cybersecurity advisories and open-source IOC indicators into clean JSON data feeds.",
-      "status": "Active",
-      "technologies": [
-        "Python",
-        "FastAPI",
-        "SQLite"
-      ],
-      "githubUrl": "https://github.com",
-      "order": 5,
-      "archived": false
-    },
-    {
-      "id": "proj-6",
-      "name": "Campus Web Accessibility & Security Assessment",
-      "category": "Community Project",
-      "description": "A collaborative review of university student web projects, providing recommendations for web accessibility, SSL setup, and input validation.",
-      "status": "Completed",
-      "technologies": [
-        "OWASP ZAP",
-        "Lighthouse",
-        "Burp Suite"
-      ],
-      "order": 6,
       "archived": false
     }
   ],
   "messages": [
     {
-      "id": "msg-1793957239655-a09146",
-      "name": "Security Researcher",
-      "email": "researcher@cert.org",
-      "message": "Coordination request regarding recent critical zero-day bulletin.",
+      "id": "msg-1796145475734-987703",
+      "name": "ISACA Sync Test",
+      "email": "test@isaca.sltc.lk",
+      "subject": "Google Sheets Sync Check",
+      "message": "Verifying automatic Google Sheet connection.",
       "status": "unread",
-      "createdAt": "2026-11-06T09:27:19.655Z"
-    },
-    {
-      "id": "msg-1793957222936-4982c2",
-      "name": "Security Researcher",
-      "email": "researcher@cert.org",
-      "message": "Coordination request regarding recent critical zero-day bulletin.",
-      "status": "unread",
-      "createdAt": "2026-11-06T09:27:02.936Z"
-    },
-    {
-      "id": "msg-1793957150202-620dbf",
-      "name": "Security Researcher",
-      "email": "researcher@cert.org",
-      "message": "Coordination request regarding recent critical zero-day bulletin.",
-      "status": "unread",
-      "createdAt": "2026-11-06T09:25:50.202Z"
-    },
-    {
-      "id": "msg-seed-1",
-      "name": "Hirun Senaratne",
-      "email": "hirun.s@sltc.ac.lk",
-      "studentId": "IT220894",
-      "message": "Hello ISACA Team, I am interested in joining the upcoming ethical hacking bootcamp and CTF competitions. How can I enroll in the technical track?",
-      "status": "unread",
-      "createdAt": "2026-11-06T05:20:54.731Z"
-    },
-    {
-      "id": "msg-seed-2",
-      "name": "Rashmika Weerasinghe",
-      "email": "rashmika.w@industrypartners.lk",
-      "message": "Greetings from TechSecurity Partners. We would like to discuss sponsoring the next ISACA Cyber Summit and conducting an industry guest session on Cloud Forensics.",
-      "status": "read",
-      "createdAt": "2026-11-05T05:20:54.731Z",
-      "notes": "Reviewed by President. Forwarded to VP for sponsorship prospectus follow-up."
+      "createdAt": "2026-12-01T17:17:55.735Z"
     }
   ],
   "news": [
@@ -1461,6 +1425,1264 @@
     }
   ],
   "auditLogs": [
+    {
+      "id": "audit-1796199150250-b34bb198",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "DELETE_MEDIA",
+      "resource": "MEDIA_LIBRARY",
+      "resourceId": "med-1796199150162-2b5ccb",
+      "details": {
+        "filename": "test-committee-photo-1796199150161-d93330.png",
+        "id": "med-1796199150162-2b5ccb"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:12:30.250Z"
+    },
+    {
+      "id": "audit-1796199150231-cd2407b0",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_COMMITTEE_MEMBER",
+      "resource": "COMMITTEE",
+      "resourceId": "com-pres-1",
+      "details": {
+        "name": "Shakya Sanketh",
+        "position": "President"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:12:30.231Z"
+    },
+    {
+      "id": "audit-1796199150190-2e3d36f1",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_COMMITTEE_MEMBER",
+      "resource": "COMMITTEE",
+      "resourceId": "com-pres-1",
+      "details": {
+        "name": "Shakya Sanketh",
+        "position": "President"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:12:30.190Z"
+    },
+    {
+      "id": "audit-1796199150171-6caabfb2",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPLOAD_MEDIA",
+      "resource": "MEDIA_LIBRARY",
+      "resourceId": "med-1796199150162-2b5ccb",
+      "details": {
+        "filename": "test-committee-photo-1796199150161-d93330.png",
+        "size": 70,
+        "category": "committee"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:12:30.171Z"
+    },
+    {
+      "id": "audit-1796199150122-39e06c26",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGIN",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:12:30.123Z"
+    },
+    {
+      "id": "audit-1796199149871-9a7634ae",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_HOMEPAGE",
+      "resource": "HOMEPAGE_CONFIG",
+      "details": {
+        "heroTitle": "ISACA"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:12:29.871Z"
+    },
+    {
+      "id": "audit-1796199149848-5567f2e0",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_HOMEPAGE",
+      "resource": "HOMEPAGE_CONFIG",
+      "details": {
+        "heroTitle": "ISACA"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:12:29.848Z"
+    },
+    {
+      "id": "audit-1796199149786-3e176384",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGIN",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:12:29.786Z"
+    },
+    {
+      "id": "audit-1796199149155-01b2f99b",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGIN",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:12:29.155Z"
+    },
+    {
+      "id": "audit-1796198639332-7c20ad09",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGOUT",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:03:59.332Z"
+    },
+    {
+      "id": "audit-1796198639294-a2afaad0",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGIN",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:03:59.294Z"
+    },
+    {
+      "id": "audit-1796198638986-54cd6805",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "DELETE_MEDIA",
+      "resource": "MEDIA_LIBRARY",
+      "resourceId": "med-1796198638910-bdbb71",
+      "details": {
+        "filename": "test-committee-photo-1796198638907-4da96c.png",
+        "id": "med-1796198638910-bdbb71"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:03:58.986Z"
+    },
+    {
+      "id": "audit-1796198638972-358f85ee",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_COMMITTEE_MEMBER",
+      "resource": "COMMITTEE",
+      "resourceId": "com-pres-1",
+      "details": {
+        "name": "Shakya Sanketh",
+        "position": "President"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:03:58.972Z"
+    },
+    {
+      "id": "audit-1796198638933-95bc13f7",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_COMMITTEE_MEMBER",
+      "resource": "COMMITTEE",
+      "resourceId": "com-pres-1",
+      "details": {
+        "name": "Shakya Sanketh",
+        "position": "President"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:03:58.933Z"
+    },
+    {
+      "id": "audit-1796198638915-089d080c",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPLOAD_MEDIA",
+      "resource": "MEDIA_LIBRARY",
+      "resourceId": "med-1796198638910-bdbb71",
+      "details": {
+        "filename": "test-committee-photo-1796198638907-4da96c.png",
+        "size": 70,
+        "category": "committee"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:03:58.915Z"
+    },
+    {
+      "id": "audit-1796198638851-7e7b6b3f",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGIN",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:03:58.851Z"
+    },
+    {
+      "id": "audit-1796198638608-524a2183",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_HOMEPAGE",
+      "resource": "HOMEPAGE_CONFIG",
+      "details": {
+        "heroTitle": "ISACA"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:03:58.608Z"
+    },
+    {
+      "id": "audit-1796198638585-f5b63682",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_HOMEPAGE",
+      "resource": "HOMEPAGE_CONFIG",
+      "details": {
+        "heroTitle": "ISACA"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:03:58.585Z"
+    },
+    {
+      "id": "audit-1796198638536-2cb0ad4e",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGIN",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:03:58.536Z"
+    },
+    {
+      "id": "audit-1796198559039-3fbc0a13",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGOUT",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:02:39.039Z"
+    },
+    {
+      "id": "audit-1796198558996-70d532e6",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGIN",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:02:38.996Z"
+    },
+    {
+      "id": "audit-1796198558703-f839eb79",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "DELETE_MEDIA",
+      "resource": "MEDIA_LIBRARY",
+      "resourceId": "med-1796198558630-0e1ce6",
+      "details": {
+        "filename": "test-committee-photo-1796198558629-433986.png",
+        "id": "med-1796198558630-0e1ce6"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:02:38.703Z"
+    },
+    {
+      "id": "audit-1796198558688-d1cca7d0",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_COMMITTEE_MEMBER",
+      "resource": "COMMITTEE",
+      "resourceId": "com-pres-1",
+      "details": {
+        "name": "Shakya Sanketh",
+        "position": "President"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:02:38.688Z"
+    },
+    {
+      "id": "audit-1796198558650-336598ba",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_COMMITTEE_MEMBER",
+      "resource": "COMMITTEE",
+      "resourceId": "com-pres-1",
+      "details": {
+        "name": "Shakya Sanketh",
+        "position": "President"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:02:38.650Z"
+    },
+    {
+      "id": "audit-1796198558633-80485d68",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPLOAD_MEDIA",
+      "resource": "MEDIA_LIBRARY",
+      "resourceId": "med-1796198558630-0e1ce6",
+      "details": {
+        "filename": "test-committee-photo-1796198558629-433986.png",
+        "size": 70,
+        "category": "committee"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:02:38.634Z"
+    },
+    {
+      "id": "audit-1796198558583-457cf175",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGIN",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:02:38.583Z"
+    },
+    {
+      "id": "audit-1796198558335-28e22049",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_HOMEPAGE",
+      "resource": "HOMEPAGE_CONFIG",
+      "details": {
+        "heroTitle": "ISACA"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:02:38.335Z"
+    },
+    {
+      "id": "audit-1796198558308-01e76fe5",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_HOMEPAGE",
+      "resource": "HOMEPAGE_CONFIG",
+      "details": {
+        "heroTitle": "ISACA"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:02:38.308Z"
+    },
+    {
+      "id": "audit-1796198558253-825fcb4e",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGIN",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T08:02:38.253Z"
+    },
+    {
+      "id": "audit-1796198286305-b7b61645",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGOUT",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T07:58:06.305Z"
+    },
+    {
+      "id": "audit-1796198286268-52684b95",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGIN",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T07:58:06.268Z"
+    },
+    {
+      "id": "audit-1796198285951-7649bb85",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "DELETE_MEDIA",
+      "resource": "MEDIA_LIBRARY",
+      "resourceId": "med-1796198285813-3bbdb8",
+      "details": {
+        "filename": "test-committee-photo-1796198285812-f7ab3e.png",
+        "id": "med-1796198285813-3bbdb8"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T07:58:05.951Z"
+    },
+    {
+      "id": "audit-1796198285938-f352e8ff",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_COMMITTEE_MEMBER",
+      "resource": "COMMITTEE",
+      "resourceId": "com-pres-1",
+      "details": {
+        "name": "Shakya Sanketh",
+        "position": "President"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T07:58:05.938Z"
+    },
+    {
+      "id": "audit-1796198285903-bb186b6c",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_COMMITTEE_MEMBER",
+      "resource": "COMMITTEE",
+      "resourceId": "com-pres-1",
+      "details": {
+        "name": "Shakya Sanketh",
+        "position": "President"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T07:58:05.904Z"
+    },
+    {
+      "id": "audit-1796198285818-0cda723d",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPLOAD_MEDIA",
+      "resource": "MEDIA_LIBRARY",
+      "resourceId": "med-1796198285813-3bbdb8",
+      "details": {
+        "filename": "test-committee-photo-1796198285812-f7ab3e.png",
+        "size": 70,
+        "category": "committee"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T07:58:05.818Z"
+    },
+    {
+      "id": "audit-1796198285766-3f8f52bf",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGIN",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T07:58:05.766Z"
+    },
+    {
+      "id": "audit-1796198285507-c19843ef",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_HOMEPAGE",
+      "resource": "HOMEPAGE_CONFIG",
+      "details": {
+        "heroTitle": "ISACA"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T07:58:05.507Z"
+    },
+    {
+      "id": "audit-1796198285478-87a0569c",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_HOMEPAGE",
+      "resource": "HOMEPAGE_CONFIG",
+      "details": {
+        "heroTitle": "ISACA"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T07:58:05.478Z"
+    },
+    {
+      "id": "audit-1796198285423-e5ed30fa",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGIN",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-02T07:58:05.423Z"
+    },
+    {
+      "id": "audit-1796145336238-431855b4",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_SITE_SETTINGS",
+      "resource": "SETTINGS",
+      "details": {
+        "siteTitle": "ISACA Student Group | Sri Lanka Technology Campus"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T17:15:36.239Z"
+    },
+    {
+      "id": "audit-1796143784843-1a92ff50",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGOUT",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:49:44.843Z"
+    },
+    {
+      "id": "audit-1796143784801-b92481a5",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGIN",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:49:44.802Z"
+    },
+    {
+      "id": "audit-1796143784514-21baa95a",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "DELETE_MEDIA",
+      "resource": "MEDIA_LIBRARY",
+      "resourceId": "med-1796143784365-cf6594",
+      "details": {
+        "filename": "test-committee-photo-1796143784364-ba879b.png",
+        "id": "med-1796143784365-cf6594"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:49:44.514Z"
+    },
+    {
+      "id": "audit-1796143784502-f7f28214",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_COMMITTEE_MEMBER",
+      "resource": "COMMITTEE",
+      "resourceId": "com-pres-1",
+      "details": {
+        "name": "Shakya Sanketh",
+        "position": "President"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:49:44.502Z"
+    },
+    {
+      "id": "audit-1796143784386-f5c79215",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_COMMITTEE_MEMBER",
+      "resource": "COMMITTEE",
+      "resourceId": "com-pres-1",
+      "details": {
+        "name": "Shakya Sanketh",
+        "position": "President"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:49:44.386Z"
+    },
+    {
+      "id": "audit-1796143784370-d3be6ecf",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPLOAD_MEDIA",
+      "resource": "MEDIA_LIBRARY",
+      "resourceId": "med-1796143784365-cf6594",
+      "details": {
+        "filename": "test-committee-photo-1796143784364-ba879b.png",
+        "size": 70,
+        "category": "committee"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:49:44.370Z"
+    },
+    {
+      "id": "audit-1796143784306-cbff3de1",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGIN",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:49:44.306Z"
+    },
+    {
+      "id": "audit-1796143784074-b3aff5d6",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_HOMEPAGE",
+      "resource": "HOMEPAGE_CONFIG",
+      "details": {
+        "heroTitle": "ISACA"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:49:44.074Z"
+    },
+    {
+      "id": "audit-1796143784050-feb22d95",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_HOMEPAGE",
+      "resource": "HOMEPAGE_CONFIG",
+      "details": {
+        "heroTitle": "ISACA"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:49:44.050Z"
+    },
+    {
+      "id": "audit-1796143784007-38593f2f",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGIN",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:49:44.007Z"
+    },
+    {
+      "id": "audit-1796143498579-80468d2e",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGOUT",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:44:58.579Z"
+    },
+    {
+      "id": "audit-1796143498540-6ab79a5f",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGIN",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:44:58.540Z"
+    },
+    {
+      "id": "audit-1796143498247-08d88f5e",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "DELETE_MEDIA",
+      "resource": "MEDIA_LIBRARY",
+      "resourceId": "med-1796143498111-534a57",
+      "details": {
+        "filename": "test-committee-photo-1796143498094-a937c8.png",
+        "id": "med-1796143498111-534a57"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:44:58.247Z"
+    },
+    {
+      "id": "audit-1796143498233-1fbb2a92",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_COMMITTEE_MEMBER",
+      "resource": "COMMITTEE",
+      "resourceId": "com-pres-1",
+      "details": {
+        "name": "Shakya Sanketh",
+        "position": "President"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:44:58.233Z"
+    },
+    {
+      "id": "audit-1796143498196-7063d152",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_COMMITTEE_MEMBER",
+      "resource": "COMMITTEE",
+      "resourceId": "com-pres-1",
+      "details": {
+        "name": "Shakya Sanketh",
+        "position": "President"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:44:58.197Z"
+    },
+    {
+      "id": "audit-1796143498116-6b3eefae",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPLOAD_MEDIA",
+      "resource": "MEDIA_LIBRARY",
+      "resourceId": "med-1796143498111-534a57",
+      "details": {
+        "filename": "test-committee-photo-1796143498094-a937c8.png",
+        "size": 70,
+        "category": "committee"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:44:58.116Z"
+    },
+    {
+      "id": "audit-1796143498052-2b43ec04",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGIN",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:44:58.052Z"
+    },
+    {
+      "id": "audit-1796143497805-1aeaab87",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_HOMEPAGE",
+      "resource": "HOMEPAGE_CONFIG",
+      "details": {
+        "heroTitle": "ISACA"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:44:57.806Z"
+    },
+    {
+      "id": "audit-1796143497782-5337d05c",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_HOMEPAGE",
+      "resource": "HOMEPAGE_CONFIG",
+      "details": {
+        "heroTitle": "ISACA"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:44:57.782Z"
+    },
+    {
+      "id": "audit-1796143497740-a74f5fbc",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGIN",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:44:57.740Z"
+    },
+    {
+      "id": "audit-1796143482779-5d183bb7",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "DELETE_MESSAGE",
+      "resource": "CONTACT_MESSAGE",
+      "resourceId": "msg-seed-2",
+      "details": {
+        "messageId": "msg-seed-2"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:44:42.780Z"
+    },
+    {
+      "id": "audit-1796143481044-1a7a9adf",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "DELETE_MESSAGE",
+      "resource": "CONTACT_MESSAGE",
+      "resourceId": "msg-seed-1",
+      "details": {
+        "messageId": "msg-seed-1"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:44:41.045Z"
+    },
+    {
+      "id": "audit-1796143478939-d2b9d1b6",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "DELETE_MESSAGE",
+      "resource": "CONTACT_MESSAGE",
+      "resourceId": "msg-1793957150202-620dbf",
+      "details": {
+        "messageId": "msg-1793957150202-620dbf"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:44:38.939Z"
+    },
+    {
+      "id": "audit-1796143477019-21650402",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "DELETE_MESSAGE",
+      "resource": "CONTACT_MESSAGE",
+      "resourceId": "msg-1793957222936-4982c2",
+      "details": {
+        "messageId": "msg-1793957222936-4982c2"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:44:37.019Z"
+    },
+    {
+      "id": "audit-1796143475399-259af44f",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "DELETE_MESSAGE",
+      "resource": "CONTACT_MESSAGE",
+      "resourceId": "msg-1793957239655-a09146",
+      "details": {
+        "messageId": "msg-1793957239655-a09146"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:44:35.399Z"
+    },
+    {
+      "id": "audit-1796143325712-31b3d0bc",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_HOMEPAGE",
+      "resource": "HOMEPAGE_CONFIG",
+      "details": {
+        "heroTitle": "ISACA"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:42:05.713Z"
+    },
+    {
+      "id": "audit-1796142998301-18d8b2a8",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_COMMITTEE_MEMBER",
+      "resource": "COMMITTEE",
+      "resourceId": "com-sec-1",
+      "details": {
+        "name": "Chamoda Dulhari",
+        "position": "Secretary"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:36:38.301Z"
+    },
+    {
+      "id": "audit-1796142972983-f232bfa9",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_COMMITTEE_MEMBER",
+      "resource": "COMMITTEE",
+      "resourceId": "com-sec-1",
+      "details": {
+        "name": "Chamoda Dulhari",
+        "position": "Secretary"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:36:12.984Z"
+    },
+    {
+      "id": "audit-1796142957376-25ca8083",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPLOAD_MEDIA",
+      "resource": "MEDIA_LIBRARY",
+      "resourceId": "med-1796142957369-c06b89",
+      "details": {
+        "filename": "WhatsApp_Image_2026-12-01_at_9_46_56_PM-1796142957366-95cd79.jpeg",
+        "size": 76353,
+        "category": "committee"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:35:57.376Z"
+    },
+    {
+      "id": "audit-1796142245906-dfbd56c1",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_COMMITTEE_MEMBER",
+      "resource": "COMMITTEE",
+      "resourceId": "com-treas-1",
+      "details": {
+        "name": "Malitha Gayashan",
+        "position": "Treasurer"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:24:05.907Z"
+    },
+    {
+      "id": "audit-1796142108081-27125aa4",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_COMMITTEE_MEMBER",
+      "resource": "COMMITTEE",
+      "resourceId": "com-webmaster-1",
+      "details": {
+        "name": "Supun Menaka",
+        "position": "Web Master"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:21:48.081Z"
+    },
+    {
+      "id": "audit-1796141982760-316babf7",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_COMMITTEE_MEMBER",
+      "resource": "COMMITTEE",
+      "resourceId": "com-webmaster-1",
+      "details": {
+        "name": "Supun Menaka",
+        "position": "Web Master"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:19:42.760Z"
+    },
+    {
+      "id": "audit-1796141958435-f44224ce",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPLOAD_MEDIA",
+      "resource": "MEDIA_LIBRARY",
+      "resourceId": "med-1796141958431-9bc9da",
+      "details": {
+        "filename": "808450722_1542061541273859_4610978514211104214_n-1796141958429-987b29.jpg",
+        "size": 169329,
+        "category": "committee"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:19:18.435Z"
+    },
+    {
+      "id": "audit-1796141951000-24b934f0",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_COMMITTEE_MEMBER",
+      "resource": "COMMITTEE",
+      "resourceId": "com-treas-1",
+      "details": {
+        "name": "Malitha Gayashan",
+        "position": "Treasurer"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:19:11.000Z"
+    },
+    {
+      "id": "audit-1796141577811-91f7ca61",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "DELETE_COMMITTEE_MEMBER",
+      "resource": "COMMITTEE",
+      "resourceId": "com-event-1",
+      "details": {
+        "name": "Anurangi Abeyratne",
+        "id": "com-event-1"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:12:57.812Z"
+    },
+    {
+      "id": "audit-1796141575168-90f6946b",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "DELETE_COMMITTEE_MEMBER",
+      "resource": "COMMITTEE",
+      "resourceId": "com-tech-1",
+      "details": {
+        "name": "Ruwan Senanayake",
+        "id": "com-tech-1"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:12:55.168Z"
+    },
+    {
+      "id": "audit-1796141567302-bc1432a5",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "DELETE_COMMITTEE_MEMBER",
+      "resource": "COMMITTEE",
+      "resourceId": "com-asst-treas-1",
+      "details": {
+        "name": "Kusal Gunaratne",
+        "id": "com-asst-treas-1"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:12:47.302Z"
+    },
+    {
+      "id": "audit-1796141511692-375d011f",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_COMMITTEE_MEMBER",
+      "resource": "COMMITTEE",
+      "resourceId": "com-treas-1",
+      "details": {
+        "name": "Malitha Gayashan",
+        "position": "Treasurer"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:11:51.693Z"
+    },
+    {
+      "id": "audit-1796141501548-447b6c08",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPLOAD_MEDIA",
+      "resource": "MEDIA_LIBRARY",
+      "resourceId": "med-1796141501543-d97681",
+      "details": {
+        "filename": "WhatsApp_Image_2026-12-01_at_9_08_27_PM-1796141501542-aee45b.jpeg",
+        "size": 112219,
+        "category": "committee"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:11:41.548Z"
+    },
+    {
+      "id": "audit-1796141390046-56b91461",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_COMMITTEE_MEMBER",
+      "resource": "COMMITTEE",
+      "resourceId": "com-pres-1",
+      "details": {
+        "name": "Shakya Sanketh",
+        "position": "President"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:09:50.046Z"
+    },
+    {
+      "id": "audit-1796141386270-7c717122",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPLOAD_MEDIA",
+      "resource": "MEDIA_LIBRARY",
+      "resourceId": "med-1796141386263-0984cd",
+      "details": {
+        "filename": "Screenshot_2026-12-01_213831-1796141386261-f3f91d.png",
+        "size": 600920,
+        "category": "committee"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:09:46.270Z"
+    },
+    {
+      "id": "audit-1796141339223-96558968",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPLOAD_MEDIA",
+      "resource": "MEDIA_LIBRARY",
+      "resourceId": "med-1796141339218-694bdc",
+      "details": {
+        "filename": "Screenshot_2026-12-01_213831-1796141339215-769ac2.png",
+        "size": 600920,
+        "category": "committee"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:08:59.223Z"
+    },
+    {
+      "id": "audit-1796141282944-61504996",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPDATE_COMMITTEE_MEMBER",
+      "resource": "COMMITTEE",
+      "resourceId": "com-vp-1",
+      "details": {
+        "name": "Kalindu Himasara",
+        "position": "Vice President"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:08:02.944Z"
+    },
+    {
+      "id": "audit-1796141224513-70eddaec",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "UPLOAD_MEDIA",
+      "resource": "MEDIA_LIBRARY",
+      "resourceId": "med-1796141224505-b6a271",
+      "details": {
+        "filename": "Profile_jpg-1796141224502-a27937.jpeg",
+        "size": 964356,
+        "category": "committee"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T16:07:04.513Z"
+    },
+    {
+      "id": "audit-1796140524895-d569b4e2",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGIN",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-01T15:55:24.897Z"
+    },
+    {
+      "id": "audit-1793989313084-54260acc",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGIN",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-11-06T18:21:53.084Z"
+    },
+    {
+      "id": "audit-1793989108055-c7c35805",
+      "userId": "usr-content-1",
+      "userName": "Devindi Silva (Content Admin)",
+      "userRole": "CONTENT_ADMIN",
+      "action": "LOGIN",
+      "resource": "AUTH",
+      "details": {
+        "email": "content.admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-11-06T18:18:28.056Z"
+    },
+    {
+      "id": "audit-1793988881812-33c33325",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGOUT",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-11-06T18:14:41.812Z"
+    },
+    {
+      "id": "audit-1793988881751-0744a4e0",
+      "userId": "usr-admin-1",
+      "userName": "SLTC ISACA Super Admin",
+      "userRole": "SUPER_ADMIN",
+      "action": "LOGIN",
+      "resource": "AUTH",
+      "details": {
+        "email": "admin@isaca.sltc.lk"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-11-06T18:14:41.751Z"
+    },
     {
       "id": "audit-1793988246894-ae81df7c",
       "userId": "usr-admin-1",
@@ -3600,7 +4822,68 @@
     "newsPreviewKicker": "INSIGHTS & PUBLICATIONS",
     "newsPreviewIcon": "Newspaper",
     "newsPreviewCtaText": "VIEW ALL NEWS",
-    "newsPreviewDesc": "Stay informed about the latest developments in cybersecurity, technology and digital security."
+    "newsPreviewDesc": "Stay informed about the latest developments in cybersecurity, technology and digital security.",
+    "aboutPreviewImageSettings": {
+      "zoom": 1,
+      "posX": 50,
+      "posY": 50,
+      "fit": "contain"
+    },
+    "eventsPreviewCtaLink": "/projects",
+    "eventsPreviewItems": [
+      {
+        "id": "home-proj-1",
+        "title": "Explore Your Career in IT & Cybersecurity",
+        "category": "Workshop",
+        "status": "Coming Soon",
+        "date": "Coming Soon",
+        "location": "",
+        "description": "Discover the exciting career opportunities in Information Technology and Cybersecurity. This session aims to introduce students to potential career paths, industry expectations, and the skills needed to build a successful professional future.",
+        "image": "/hacking_workshop.jpg"
+      },
+      {
+        "id": "home-proj-2",
+        "title": "SLTC Cybersecurity Challenge",
+        "category": "Competition",
+        "status": "Coming Soon",
+        "date": "Coming Soon",
+        "location": "",
+        "description": "Put your cybersecurity skills to the test! The Internal CTF is an exclusive competition for SLTC students, designed to challenge their technical knowledge, problem-solving abilities, and practical cybersecurity skills through hands-on challenges in areas such as cryptography, web security, and digital forensics.",
+        "image": "/cyber_summit.jpg"
+      },
+      {
+        "id": "home-proj-3",
+        "title": "ZERO-DAY – Interuniversity CTF Challenge",
+        "category": "Competition",
+        "status": "Coming Soon",
+        "date": "Coming Soon",
+        "location": "",
+        "description": "Get ready to compete, collaborate, and conquer! ZERO-DAY is an interuniversity Capture The Flag competition that brings together cybersecurity enthusiasts from different universities to tackle real-world-inspired security challenges, showcase their skills, and connect with like-minded individuals.",
+        "image": "/it_audit.jpg"
+      }
+    ],
+    "newsPreviewItems": [
+      {
+        "id": "home-news-test-1",
+        "title": "Homepage Only Cyber News Highlight",
+        "category": "AI Security",
+        "publishedDate": "December 01, 2026",
+        "excerpt": "Custom homepage news card excerpt",
+        "image": "/it_audit.jpg",
+        "author": "SLTC Desk",
+        "readingTimeMinutes": 3,
+        "linkUrl": "/cyber-news",
+        "photoSettings": {
+          "zoom": 1.2,
+          "posX": 50,
+          "posY": 35,
+          "fit": "cover"
+        }
+      }
+    ],
+    "heroTitleSize": 96,
+    "aboutPreviewTitleSize": 60,
+    "aboutPreviewDescSize": 20
   },
   "aboutContent": {
     "title": "About ISACA Student Group",
@@ -3637,9 +4920,9 @@
   "team": [
     {
       "id": "pres-1",
-      "name": "Kavindu Perera",
+      "name": "Shakya Sanketh",
       "role": "President",
-      "image": "/uploads/Nisal_Samarasinghe-1793968085598-296bbe.jpg",
+      "image": "/uploads/Screenshot_2026-12-01_213831-1796141386261-f3f91d.png",
       "description": "Updated from Committee side: Synchronized seamlessly!",
       "socialLinks": {
         "linkedin": "https://linkedin.com",
@@ -3648,13 +4931,19 @@
       },
       "order": 1,
       "archived": false,
-      "visible": true
+      "visible": true,
+      "photoSettings": {
+        "zoom": 1,
+        "posX": 50,
+        "posY": 15,
+        "fit": "cover"
+      }
     },
     {
       "id": "vp-1",
-      "name": "Dilini Fernando",
+      "name": "Kalindu Himasara",
       "role": "Vice President",
-      "image": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80",
+      "image": "/uploads/Profile_jpg-1796141224502-a27937.jpeg",
       "description": "Coordinating strategic initiatives, ethical hacking workshops, and student research mentorship.",
       "socialLinks": {
         "linkedin": "https://linkedin.com",
@@ -3666,9 +4955,9 @@
     },
     {
       "id": "sec-1",
-      "name": "Thisara Jayasinghe",
+      "name": "Chamoda Dulhari",
       "role": "Secretary",
-      "image": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80",
+      "image": "/uploads/WhatsApp_Image_2026-12-01_at_9_46_56_PM-1796142957366-95cd79.jpeg",
       "description": "Managing organizational operations, official communications, and chapter administrative governance.",
       "socialLinks": {
         "linkedin": "https://linkedin.com",
@@ -3676,7 +4965,13 @@
       },
       "order": 3,
       "archived": false,
-      "visible": true
+      "visible": true,
+      "photoSettings": {
+        "zoom": 1.2,
+        "posX": 37,
+        "posY": 73,
+        "fit": "cover"
+      }
     },
     {
       "id": "asst-sec-1",
@@ -3694,9 +4989,9 @@
     },
     {
       "id": "treas-1",
-      "name": "Nethmi Silva",
+      "name": "Malitha Gayashan",
       "role": "Treasurer",
-      "image": "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=600&q=80",
+      "image": "/uploads/WhatsApp_Image_2026-12-01_at_9_08_27_PM-1796141501542-aee45b.jpeg",
       "description": "Overseeing financial planning, event sponsorships, and resource allocation for club projects.",
       "socialLinks": {
         "linkedin": "https://linkedin.com",
@@ -3704,27 +4999,19 @@
       },
       "order": 5,
       "archived": false,
-      "visible": true
-    },
-    {
-      "id": "asst-treas-1",
-      "name": "Kusal Gunaratne",
-      "role": "Assistant Treasurer",
-      "image": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80",
-      "description": "Assisting with club financial audits, budget tracking, and event sponsorship accounts.",
-      "socialLinks": {
-        "linkedin": "https://linkedin.com",
-        "github": "https://github.com"
-      },
-      "order": 6,
-      "archived": false,
-      "visible": true
+      "visible": true,
+      "photoSettings": {
+        "zoom": 1.35,
+        "posX": 45,
+        "posY": 12,
+        "fit": "cover"
+      }
     },
     {
       "id": "webmaster-1",
-      "name": "Sanju Kulatunga",
+      "name": "Supun Menaka",
       "role": "Web Master",
-      "image": "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80",
+      "image": "/uploads/808450722_1542061541273859_4610978514211104214_n-1796141958429-987b29.jpg",
       "description": "Developing and maintaining the official ISACA Web portal, CTF platform, and digital systems.",
       "socialLinks": {
         "linkedin": "https://linkedin.com",
@@ -3732,35 +5019,14 @@
       },
       "order": 7,
       "archived": false,
-      "visible": true
-    },
-    {
-      "id": "tech-1",
-      "name": "Ruwan Senanayake",
-      "role": "Technical Lead",
-      "image": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=80",
-      "description": "Architecting CTF competitions, hands-on lab environments, and technical infrastructure.",
-      "socialLinks": {
-        "linkedin": "https://linkedin.com",
-        "github": "https://github.com"
-      },
-      "order": 8,
-      "archived": false,
-      "visible": true
-    },
-    {
-      "id": "event-1",
-      "name": "Anurangi Abeyratne",
-      "role": "Event Coordinator",
-      "image": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80",
-      "description": "Organizing guest speaker seminars, cyber summits, and university-wide hackathons.",
-      "socialLinks": {
-        "linkedin": "https://linkedin.com",
-        "instagram": "https://instagram.com"
-      },
-      "order": 9,
-      "archived": false,
-      "visible": true
+      "visible": true,
+      "photoSettings": {
+        "zoom": 1.3,
+        "posX": 36,
+        "posY": 8,
+        "fit": "cover"
+      }
     }
-  ]
+  ],
+  "revision": 1796199150250
 }

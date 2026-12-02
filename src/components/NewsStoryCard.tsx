@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, Calendar, Clock3, UserCheck, Building2 } from "lucide-react";
 import { getReadingTimeMinutes, type NewsItem } from "@/data/newsData";
+import { getPhotoImageStyle, LANDSCAPE_PHOTO_FRAMING } from "@/lib/photoFraming";
 
 export default function NewsStoryCard({
   news,
@@ -15,6 +15,10 @@ export default function NewsStoryCard({
 }) {
   const newsroom = variant === "newsroom";
   const readTime = getReadingTimeMinutes(news);
+  const href =
+    news.linkUrl?.trim() ||
+    (news.id.startsWith("home-news-") ? "/cyber-news" : `/cyber-news/${news.id}`);
+  const isExternal = /^https?:\/\//i.test(href);
 
   return (
     <motion.article
@@ -25,7 +29,9 @@ export default function NewsStoryCard({
       className="group flex flex-col h-full"
     >
       <Link
-        href={`/cyber-news/${news.id}`}
+        href={href}
+        target={isExternal ? "_blank" : undefined}
+        rel={isExternal ? "noopener noreferrer" : undefined}
         className={`flex h-full flex-col overflow-hidden rounded-xl border transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400 ${
           newsroom
             ? "border-white/[0.08] bg-[#0c1426] hover:border-cyan-400/50 hover:shadow-[0_12px_36px_-10px_rgba(0,240,255,0.14)]"
@@ -34,14 +40,16 @@ export default function NewsStoryCard({
       >
         {/* 1. Featured Image with Editorial Aspect Ratio */}
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900 shrink-0">
-          <Image
-            src={news.image}
-            alt={news.imageAlt}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0c1426] via-transparent to-transparent opacity-75" />
+          <div className="w-full h-full transition-transform duration-700 ease-out group-hover:scale-[1.035]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={news.image}
+              alt={news.imageAlt || news.title}
+              style={getPhotoImageStyle(news.photoSettings, LANDSCAPE_PHOTO_FRAMING)}
+              className="w-full h-full"
+            />
+          </div>
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0c1426] via-transparent to-transparent opacity-75 pointer-events-none" />
           
           {/* Subtle Top Kicker on Image */}
           <div className="absolute top-3 left-3 flex items-center gap-2">

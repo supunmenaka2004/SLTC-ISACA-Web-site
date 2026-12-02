@@ -61,6 +61,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router = useRouter();
 
   const [session, setSession] = useState<UserSession | null>(null);
+  const [storageMode, setStorageMode] = useState<string>("local-file");
   const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [unreadMessages, setUnreadMessages] = useState(0);
@@ -88,8 +89,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         const res = await fetch("/api/auth/me");
         if (res.ok) {
           const data = await res.json();
-          if (data.authenticated && data.user) {
+          if (data.authenticated && data.user && data.user.role === "SUPER_ADMIN") {
             setSession(data.user);
+            if (data.storageMode) {
+              setStorageMode(data.storageMode);
+            }
           } else {
             setSession(null);
             router.replace("/admin/login");
@@ -129,9 +133,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const handleLogout = async () => {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
-      router.push("/admin/login");
+      window.location.assign("/admin/login");
     } catch {
-      router.push("/admin/login");
+      window.location.assign("/admin/login");
     }
   };
 
@@ -151,8 +155,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     );
   }
 
-  // Block unauthenticated access completely
-  if (!session) {
+  // Block unauthenticated access completely - ONLY SUPER_ADMIN allowed
+  if (!session || session.role !== "SUPER_ADMIN") {
     return (
       <div className="min-h-screen bg-[#030712] flex items-center justify-center text-white">
         <div className="flex flex-col items-center gap-3">
@@ -164,9 +168,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   const role = session.role;
-  const isSuperAdmin = role === "SUPER_ADMIN";
-  const isContentAdmin = role === "CONTENT_ADMIN" || isSuperAdmin;
-  const isViewer = role === "VIEWER";
+  const isSuperAdmin = true;
+  const isContentAdmin = true;
+  const isViewer = false;
 
   // Exact 11 simple navigation items
   const navSections: NavSection[] = [
@@ -435,6 +439,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         {/* Content Body */}
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-[#030712]">
+          {storageMode === "vercel-tmp" && (
+            <div className="mb-5 px-4 py-3 rounded-xl bg-amber-950/40 border border-amber-500/40 text-amber-200 text-xs flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <div>
+                <span className="font-semibold text-amber-300">Vercel Temporary Storage Mode:</span>{" "}
+                Changes made here save to temporary serverless memory and reset on cold starts/redeploys. Add{" "}
+                <code className="px-1 py-0.5 rounded bg-amber-900/50 text-amber-100 font-mono">KV_REST_API_URL</code>{" "}
+                &amp;{" "}
+                <code className="px-1 py-0.5 rounded bg-amber-900/50 text-amber-100 font-mono">KV_REST_API_TOKEN</code>{" "}
+                (Upstash Redis) in Vercel Project Settings for permanent database persistence.
+              </div>
+            </div>
+          )}
           {children}
         </main>
       </div>

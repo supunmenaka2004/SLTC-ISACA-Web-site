@@ -4,33 +4,42 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import AnimatedNetwork from "./AnimatedNetwork";
-import { getPublicSiteData } from "@/lib/siteDataClient";
+import { getBodyFontStyle, getResponsiveHeadingStyle } from "@/lib/typography";
+import { observePublicSiteData } from "@/lib/siteDataClient";
 
 export default function Hero() {
-  const [heroConfig, setHeroConfig] = useState({
+  const [heroConfig, setHeroConfig] = useState<{
+    heroTitle: string;
+    heroTitleSize?: number;
+    heroHighlight: string;
+    heroSubtitle: string;
+    heroSubtitleSize?: number;
+    heroCtaText: string;
+    heroCtaLink: string;
+  }>({
     heroTitle: "ISACA",
+    heroTitleSize: undefined,
     heroHighlight: "Student Group",
     heroSubtitle: "Sri Lanka Technology Campus",
+    heroSubtitleSize: undefined,
     heroCtaText: "MORE DETAILS",
     heroCtaLink: "/about-us",
   });
 
   useEffect(() => {
-    async function loadHero() {
-      try {
-        const data = await getPublicSiteData();
-        if (data?.homepage) {
-          setHeroConfig({
-            heroTitle: data.homepage.heroTitle || "ISACA",
-            heroHighlight: data.homepage.heroHighlight || "Student Group",
-            heroSubtitle: data.homepage.heroSubtitle || "Sri Lanka Technology Campus",
-            heroCtaText: data.homepage.heroCtaText || "MORE DETAILS",
-            heroCtaLink: data.homepage.heroCtaLink || "/about-us",
-          });
-        }
-      } catch {}
-    }
-    loadHero();
+    return observePublicSiteData((data) => {
+      if (data?.homepage) {
+        setHeroConfig({
+          heroTitle: data.homepage.heroTitle || "ISACA",
+          heroTitleSize: data.homepage.heroTitleSize,
+          heroHighlight: data.homepage.heroHighlight || "Student Group",
+          heroSubtitle: data.homepage.heroSubtitle || "Sri Lanka Technology Campus",
+          heroSubtitleSize: data.homepage.heroSubtitleSize,
+          heroCtaText: data.homepage.heroCtaText || "MORE DETAILS",
+          heroCtaLink: data.homepage.heroCtaLink || "/about-us",
+        });
+      }
+    });
   }, []);
 
   return (
@@ -53,7 +62,10 @@ export default function Hero() {
           className="w-full max-w-4xl space-y-5 flex flex-col items-center text-center"
         >
           {/* Main Heading Matching Brand Gradient */}
-          <h1 className="text-[clamp(2.85rem,7vw,5.5rem)] font-bold tracking-[-0.035em] leading-[1.08] text-center drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)]">
+          <h1
+            style={getResponsiveHeadingStyle(heroConfig.heroTitleSize)}
+            className="text-[clamp(2.85rem,7vw,5.5rem)] font-bold tracking-[-0.035em] leading-[1.08] text-center drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)]"
+          >
             <span className="inline-block bg-gradient-to-r from-[#13b5d1] via-[#29b99b] to-[#78be20] bg-clip-text text-transparent font-extrabold pr-2 sm:pr-3 py-0.5">
               {heroConfig.heroTitle}
             </span>{" "}
@@ -63,7 +75,10 @@ export default function Hero() {
           </h1>
 
           {/* Subtitle */}
-          <p className="text-lg sm:text-xl lg:text-2xl font-medium text-slate-100 tracking-[-0.02em] max-w-2xl mx-auto pt-1 text-center drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+          <p
+            style={getBodyFontStyle(heroConfig.heroSubtitleSize)}
+            className="text-lg sm:text-xl lg:text-2xl font-medium text-slate-100 tracking-[-0.02em] max-w-2xl mx-auto pt-1 text-center drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
+          >
             {heroConfig.heroSubtitle}
           </p>
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, X, ShieldCheck } from "lucide-react";
+import { ArrowRight, X, ShieldCheck, Clock } from "lucide-react";
 import { EventItem } from "@/data/eventsData";
 
 export default function EventCard({ event }: { event: EventItem }) {
@@ -43,14 +43,21 @@ export default function EventCard({ event }: { event: EventItem }) {
           </div>
 
           <div>
-            {/* Date - Small Muted Gray Text */}
-            <p className="text-xs text-slate-400 font-medium mb-4">
-              {event.date}
-            </p>
+            {/* Date / Coming Soon Badge */}
+            {event.status === "Coming Soon" || event.date === "Coming Soon" ? (
+              <div className="inline-flex items-center gap-1.5 text-xs text-cyan-300 font-semibold font-mono uppercase tracking-wider mb-4">
+                <Clock className="w-3.5 h-3.5 text-cyan-400" />
+                <span>Coming Soon</span>
+              </div>
+            ) : (
+              <p className="text-xs text-slate-400 font-medium mb-4">
+                {event.date}
+              </p>
+            )}
 
             {/* View Event -> Simple Text Link */}
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-400 group-hover:text-cyan-300 transition-colors uppercase tracking-wider">
-              <span>VIEW EVENT</span>
+              <span>VIEW DETAILS</span>
               <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 ease-out group-hover:translate-x-1" />
             </div>
           </div>
@@ -83,26 +90,42 @@ export default function EventCard({ event }: { event: EventItem }) {
                 {event.description}
               </p>
 
-              <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5 text-xs sm:text-sm text-slate-300">
-                <p><strong>Date:</strong> {event.date}</p>
-                <p><strong>Location:</strong> {event.location}</p>
-              </div>
-
-              {!registered ? (
-                <button
-                  onClick={() => setRegistered(true)}
-                  className="w-full py-3 text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-500 rounded-full transition-all cursor-pointer uppercase tracking-wider shadow-md"
-                >
-                  Register for Event
-                </button>
-              ) : (
-                <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-1">
-                  <ShieldCheck className="w-6 h-6 text-emerald-400 mx-auto" />
-                  <h4 className="text-xs sm:text-sm font-bold text-white">Registration Confirmed</h4>
-                  <p className="text-xs text-slate-400">
-                    Thank you! We look forward to seeing you at {event.location}.
-                  </p>
+              {event.status === "Coming Soon" || event.date === "Coming Soon" ? (
+                <div className="p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center gap-3 text-xs sm:text-sm text-cyan-200">
+                  <Clock className="w-5 h-5 text-cyan-400 shrink-0" />
+                  <div>
+                    <p className="font-bold text-white">Coming Soon</p>
+                    <p className="text-xs text-slate-300 mt-0.5">
+                      More details will be announced soon.
+                    </p>
+                  </div>
                 </div>
+              ) : (
+                <>
+                  <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5 text-xs sm:text-sm text-slate-300">
+                    <p><strong>Date:</strong> {event.date}</p>
+                    {event.location && (
+                      <p><strong>Location:</strong> {event.location}</p>
+                    )}
+                  </div>
+
+                  {!registered ? (
+                    <button
+                      onClick={() => setRegistered(true)}
+                      className="w-full py-3 text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-500 rounded-full transition-all cursor-pointer uppercase tracking-wider shadow-md"
+                    >
+                      Register for Event
+                    </button>
+                  ) : (
+                    <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-1">
+                      <ShieldCheck className="w-6 h-6 text-emerald-400 mx-auto" />
+                      <h4 className="text-xs sm:text-sm font-bold text-white">Registration Confirmed</h4>
+                      <p className="text-xs text-slate-400">
+                        Thank you! We look forward to seeing you{event.location ? ` at ${event.location}` : ""}.
+                      </p>
+                    </div>
+                  )}
+                </>
               )}
             </div>
 

@@ -2,66 +2,83 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { ArrowRight, Calendar, MapPin, ChevronLeft, ChevronRight, X, ShieldCheck } from "lucide-react";
+import { ArrowRight, Calendar, MapPin, ChevronLeft, ChevronRight, X, ShieldCheck, Clock } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { eventsData, EventItem } from "@/data/eventsData";
 import WordColoredHeading from "./WordColoredHeading";
 import DynamicIcon from "./DynamicIcon";
 import { WordColor } from "@/server/db/schema";
-import { getPublicSiteData } from "@/lib/siteDataClient";
+import { getPhotoImageStyle, LANDSCAPE_PHOTO_FRAMING } from "@/lib/photoFraming";
+import { getBodyFontStyle, getResponsiveHeadingStyle } from "@/lib/typography";
+import { observePublicSiteData } from "@/lib/siteDataClient";
 
 export default function UpcomingEventsSection() {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [items, setItems] = useState<EventItem[]>(eventsData);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [registered, setRegistered] = useState(false);
   const [eventsConfig, setEventsConfig] = useState<{
     kicker: string;
     icon: string;
     title: string;
+    titleSize?: number;
     words?: WordColor[];
     ctaText: string;
+    ctaLink: string;
     desc: string;
+    descSize?: number;
   }>({
     kicker: "EVENTS & ACTIVITIES",
     icon: "Calendar",
     title: "Upcoming Events",
+    titleSize: undefined,
     words: [
       { text: "Upcoming", color: "#ffffff" },
       { text: "Events", color: "#22d3ee" },
     ],
     ctaText: "VIEW ALL EVENTS",
+    ctaLink: "/events",
     desc: "Discover our workshops, seminars, and student competitions.",
+    descSize: undefined,
   });
 
   useEffect(() => {
-    async function loadEventsConfig() {
-      try {
-        const data = await getPublicSiteData();
-        if (data?.homepage) {
-          setEventsConfig({
-            kicker: data.homepage.eventsPreviewKicker || "EVENTS & ACTIVITIES",
-            icon: data.homepage.eventsPreviewIcon || "Calendar",
-            title: data.homepage.eventsPreviewTitle || "Upcoming Events",
-            words: data.homepage.eventsPreviewTitleWords,
-            ctaText: data.homepage.eventsPreviewCtaText || "VIEW ALL EVENTS",
-            desc: data.homepage.eventsPreviewDesc || "Discover our workshops, seminars, and student competitions.",
-          });
+    return observePublicSiteData((data) => {
+      if (data?.homepage) {
+        setEventsConfig({
+          kicker: data.homepage.eventsPreviewKicker || "EVENTS & ACTIVITIES",
+          icon: data.homepage.eventsPreviewIcon || "Calendar",
+          title: data.homepage.eventsPreviewTitle || "Upcoming Events",
+          titleSize: data.homepage.eventsPreviewTitleSize,
+          words: data.homepage.eventsPreviewTitleWords,
+          ctaText: data.homepage.eventsPreviewCtaText || "VIEW ALL EVENTS",
+          ctaLink: data.homepage.eventsPreviewCtaLink || "/events",
+          desc: data.homepage.eventsPreviewDesc || "Discover our workshops, seminars, and student competitions.",
+          descSize: data.homepage.eventsPreviewDescSize,
+        });
+        if (
+          Array.isArray(data.homepage.eventsPreviewItems) &&
+          data.homepage.eventsPreviewItems.length > 0
+        ) {
+          setItems(data.homepage.eventsPreviewItems);
+        } else {
+          setItems(eventsData);
         }
-      } catch {}
-    }
-    loadEventsConfig();
+      }
+    });
   }, []);
 
-  const activeEvent = eventsData[currentIndex] || eventsData[0];
+  const safeIndex = items.length > 0 ? currentIndex % items.length : 0;
+  const activeEvent = items[safeIndex] || eventsData[0];
 
   const handlePrev = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setCurrentIndex((prev) => (prev > 0 ? prev - 1 : eventsData.length - 1));
+    setCurrentIndex((prev) => (prev > 0 ? prev - 1 : items.length - 1));
   };
 
   const handleNext = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setCurrentIndex((prev) => (prev < eventsData.length - 1 ? prev + 1 : 0));
+    setCurrentIndex((prev) => (prev < items.length - 1 ? prev + 1 : 0));
   };
 
   const handleOpenModal = (event: EventItem) => {
@@ -88,7 +105,10 @@ export default function UpcomingEventsSection() {
             </div>
 
             {/* Prominent Large Heading with Word Colors */}
-            <h2 className="text-4xl sm:text-5xl lg:text-[52px] font-semibold tracking-[-0.045em] leading-tight">
+            <h2
+              style={getResponsiveHeadingStyle(eventsConfig.titleSize)}
+              className="text-4xl sm:text-5xl lg:text-[52px] font-semibold tracking-[-0.045em] leading-tight"
+            >
               <WordColoredHeading
                 words={eventsConfig.words}
                 rawText={eventsConfig.title}
@@ -99,14 +119,17 @@ export default function UpcomingEventsSection() {
 
             <div className="h-px w-16 bg-cyan-400/80 my-5" />
 
-            <p className="text-slate-300 text-base sm:text-lg font-normal">
+            <p
+              style={getBodyFontStyle(eventsConfig.descSize)}
+              className="text-slate-300 text-base sm:text-lg font-normal"
+            >
               {eventsConfig.desc}
             </p>
           </div>
 
           {/* Text CTA Link */}
           <Link
-            href="/events"
+            href={eventsConfig.ctaLink || "/events"}
             className="inline-flex items-center gap-3 border-b border-cyan-500/50 pb-2 text-cyan-200 hover:border-cyan-300 hover:text-white font-semibold text-xs sm:text-sm uppercase tracking-[0.12em] transition-colors duration-300 group shrink-0"
           >
             <span>{eventsConfig.ctaText || "VIEW ALL EVENTS"}</span>
@@ -127,15 +150,19 @@ export default function UpcomingEventsSection() {
             >
               {/* Left Side: 55% Image Container */}
               <div className="lg:col-span-7 w-full aspect-[16/10] rounded-md overflow-hidden bg-slate-900 border border-slate-700/70 shadow-[0_24px_70px_-35px_rgba(0,0,0,0.9)] relative">
-                <img
-                  src={activeEvent.image}
-                  alt={activeEvent.title}
-                  className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02]"
-                />
+                <div className="w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={activeEvent.image}
+                    alt={activeEvent.title}
+                    style={getPhotoImageStyle(activeEvent.photoSettings, LANDSCAPE_PHOTO_FRAMING)}
+                    className="w-full h-full"
+                  />
+                </div>
                 
                 {/* Event Counter Chip on Image */}
                 <div className="absolute top-4 left-4 px-3 py-1 rounded-sm bg-slate-950/85 backdrop-blur-md border border-slate-700/80 text-xs font-semibold text-slate-200 font-mono">
-                  {currentIndex + 1} / {eventsData.length}
+                  {safeIndex + 1} / {items.length}
                 </div>
               </div>
 
@@ -157,10 +184,21 @@ export default function UpcomingEventsSection() {
                     {activeEvent.description}
                   </p>
 
-                  {/* Date & Location */}
+                  {/* Date & Location / Coming Soon */}
                   <div className="mt-5 flex flex-col gap-2 text-xs text-slate-400 font-medium">
-                    <span className="inline-flex items-center gap-2"><Calendar className="w-3.5 h-3.5 text-cyan-400/80" />{activeEvent.date}</span>
-                    <span className="inline-flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-cyan-400/80" />{activeEvent.location}</span>
+                    {activeEvent.status === "Coming Soon" || activeEvent.date === "Coming Soon" ? (
+                      <span className="inline-flex items-center gap-2 text-cyan-300 font-semibold font-mono uppercase tracking-wider">
+                        <Clock className="w-3.5 h-3.5 text-cyan-400" />
+                        Coming Soon
+                      </span>
+                    ) : (
+                      <>
+                        <span className="inline-flex items-center gap-2"><Calendar className="w-3.5 h-3.5 text-cyan-400/80" />{activeEvent.date}</span>
+                        {activeEvent.location && (
+                          <span className="inline-flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-cyan-400/80" />{activeEvent.location}</span>
+                        )}
+                      </>
+                    )}
                   </div>
 
                   {/* View Event Link Button */}
@@ -169,7 +207,7 @@ export default function UpcomingEventsSection() {
                     onClick={() => handleOpenModal(activeEvent)}
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-400 hover:text-cyan-300 transition-colors uppercase tracking-wider mt-5 cursor-pointer group/view"
                   >
-                    <span>VIEW EVENT</span>
+                    <span>VIEW DETAILS</span>
                     <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover/view:translate-x-1" />
                   </button>
                 </div>
@@ -225,26 +263,42 @@ export default function UpcomingEventsSection() {
                 {selectedEvent.description}
               </p>
 
-              <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5 text-xs sm:text-sm text-slate-300">
-                <p><strong>Date:</strong> {selectedEvent.date}</p>
-                <p><strong>Location:</strong> {selectedEvent.location}</p>
-              </div>
-
-              {!registered ? (
-                <button
-                  onClick={() => setRegistered(true)}
-                  className="w-full py-3 text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-500 rounded-full transition-all cursor-pointer uppercase tracking-wider shadow-md"
-                >
-                  Register for Event
-                </button>
-              ) : (
-                <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-1">
-                  <ShieldCheck className="w-6 h-6 text-emerald-400 mx-auto" />
-                  <h4 className="text-xs sm:text-sm font-bold text-white">Registration Confirmed</h4>
-                  <p className="text-xs text-slate-400">
-                    Thank you! We look forward to seeing you at {selectedEvent.location}.
-                  </p>
+              {selectedEvent.status === "Coming Soon" || selectedEvent.date === "Coming Soon" ? (
+                <div className="p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center gap-3 text-xs sm:text-sm text-cyan-200">
+                  <Clock className="w-5 h-5 text-cyan-400 shrink-0" />
+                  <div>
+                    <p className="font-bold text-white">Coming Soon</p>
+                    <p className="text-xs text-slate-300 mt-0.5">
+                      More details will be announced soon.
+                    </p>
+                  </div>
                 </div>
+              ) : (
+                <>
+                  <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5 text-xs sm:text-sm text-slate-300">
+                    <p><strong>Date:</strong> {selectedEvent.date}</p>
+                    {selectedEvent.location && (
+                      <p><strong>Location:</strong> {selectedEvent.location}</p>
+                    )}
+                  </div>
+
+                  {!registered ? (
+                    <button
+                      onClick={() => setRegistered(true)}
+                      className="w-full py-3 text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-500 rounded-full transition-all cursor-pointer uppercase tracking-wider shadow-md"
+                    >
+                      Register for Event
+                    </button>
+                  ) : (
+                    <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-1">
+                      <ShieldCheck className="w-6 h-6 text-emerald-400 mx-auto" />
+                      <h4 className="text-xs sm:text-sm font-bold text-white">Registration Confirmed</h4>
+                      <p className="text-xs text-slate-400">
+                        Thank you! We look forward to seeing you{selectedEvent.location ? ` at ${selectedEvent.location}` : ""}.
+                      </p>
+                    </div>
+                  )}
+                </>
               )}
             </div>
 

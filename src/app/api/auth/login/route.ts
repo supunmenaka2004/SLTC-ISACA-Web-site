@@ -22,6 +22,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "This administrator account is currently deactivated" }, { status: 403 });
     }
 
+    if (user.role !== "SUPER_ADMIN") {
+      return NextResponse.json({ error: "Access denied. Only the primary administrator is permitted to enter the admin panel." }, { status: 403 });
+    }
+
     const isValid = verifyPassword(password, user.passwordHash, user.salt);
     if (!isValid) {
       return NextResponse.json({ error: "Invalid email or password credentials" }, { status: 401 });

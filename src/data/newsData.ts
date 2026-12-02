@@ -1,3 +1,5 @@
+import type { PhotoFraming } from "@/lib/photoFraming";
+
 export const newsCategories = [
   "Cybersecurity",
   "Cyber Attacks",
@@ -26,7 +28,7 @@ export interface NewsArticleSection {
 export interface NewsItem {
   id: string;
   title: string;
-  category: NewsCategory;
+  category: NewsCategory | (string & {});
   publishedDate: string;
   publishedAt: string;
   excerpt: string; // Level 1: 1-2 lines concise summary for homepage / listing cards
@@ -42,11 +44,18 @@ export interface NewsItem {
   author?: string;
   sourceUrl?: string;
   sourceName?: string;
+  readingTimeMinutes?: number;
+  linkUrl?: string;
+  photoSettings?: PhotoFraming;
   featured?: boolean;
   trending?: boolean;
 }
 
 export function getReadingTimeMinutes(article: NewsItem) {
+  if (typeof article.readingTimeMinutes === "number" && article.readingTimeMinutes > 0) {
+    return article.readingTimeMinutes;
+  }
+
   const sectionText =
     article.sections
       ?.flatMap((section) => [
@@ -62,7 +71,7 @@ export function getReadingTimeMinutes(article: NewsItem) {
     ...(article.keyHighlights ?? []),
   ].join(" ");
 
-  const words = `${article.title} ${article.excerpt} ${article.content.join(" ")} ${sectionText} ${extraText}`
+  const words = `${article.title} ${article.excerpt} ${(article.content ?? []).join(" ")} ${sectionText} ${extraText}`
     .trim()
     .split(/\s+/).length;
 

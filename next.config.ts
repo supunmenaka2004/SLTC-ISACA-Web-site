@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   compress: true,
+  outputFileTracingIncludes: {
+    "/**": ["./src/data/db/storage.json"],
+  },
   images: {
     remotePatterns: [
       {

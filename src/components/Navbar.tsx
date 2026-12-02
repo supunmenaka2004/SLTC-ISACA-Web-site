@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import IsacaFullLogo from "./IsacaFullLogo";
-import { getPublicSiteData } from "@/lib/siteDataClient";
+import { observePublicSiteData } from "@/lib/siteDataClient";
 
 export default function Navbar() {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -17,18 +17,14 @@ export default function Navbar() {
   const pathname = usePathname();
 
   useEffect(() => {
-    async function fetchLogo() {
-      try {
-        const data = await getPublicSiteData();
-        if (data?.theme?.logo) {
-          setLogoData({
-            src: data.theme.logo.transparentLogo || data.theme.logo.mainLogo || "/isaca_transparent.png",
-            height: data.theme.logo.logoHeight || 58,
-          });
-        }
-      } catch {}
-    }
-    fetchLogo();
+    return observePublicSiteData((data) => {
+      if (data?.theme?.logo) {
+        setLogoData({
+          src: data.theme.logo.transparentLogo || data.theme.logo.mainLogo || "/isaca_transparent.png",
+          height: data.theme.logo.logoHeight || 58,
+        });
+      }
+    });
   }, []);
 
   if (pathname && pathname.startsWith("/admin")) {

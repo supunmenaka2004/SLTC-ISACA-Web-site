@@ -9,7 +9,7 @@ export default function EventsPage() {
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
-  const categories = ["All", "Workshops", "Seminars", "Competitions", "Awareness", "Other"];
+  const categories = ["All", "Workshop", "Competition"];
 
   const filteredEvents = eventsData.filter((event) => {
     const matchesCategory =
@@ -17,7 +17,7 @@ export default function EventsPage() {
     const matchesSearch =
       event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       event.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      event.location.toLowerCase().includes(searchQuery.toLowerCase());
+      (event.location || "").toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
 

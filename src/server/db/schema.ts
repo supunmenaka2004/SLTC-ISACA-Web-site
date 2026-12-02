@@ -1,3 +1,6 @@
+import type { PhotoFraming } from "@/lib/photoFraming";
+export type { PhotoFraming } from "@/lib/photoFraming";
+
 export type UserRole = "SUPER_ADMIN" | "CONTENT_ADMIN" | "VIEWER" | "CHIEF_EDITOR" | "NEWS_EDITOR" | "NEWS_CONTRIBUTOR";
 
 export interface AdminUser {
@@ -25,6 +28,7 @@ export interface SiteSettings {
   contactEmail: string;
   contactPhone: string;
   address: string;
+  googleSheetsWebhookUrl?: string;
   socials: {
     linkedin?: string;
     github?: string;
@@ -101,6 +105,7 @@ export interface MediaAsset {
   mimeType: string;
   size: number;
   url: string;
+  dataUrl?: string;
   altText: string;
   category: "logo" | "hero" | "committee" | "team" | "project" | "news" | "general";
   uploadedBy: string;
@@ -121,6 +126,7 @@ export interface TeamMember {
   order: number;
   archived?: boolean;
   visible?: boolean;
+  photoSettings?: PhotoFraming;
 }
 
 export interface CommitteeMember {
@@ -135,6 +141,7 @@ export interface CommitteeMember {
   instagram?: string;
   email: string;
   image?: string;
+  photoSettings?: PhotoFraming;
   order: number;
   archived?: boolean;
 }
@@ -144,7 +151,7 @@ export interface ProjectItem {
   name: string;
   category: string;
   description: string;
-  status: "Active" | "Completed" | "Ongoing";
+  status: "Coming Soon" | "Active" | "Completed" | "Ongoing";
   technologies: string[];
   githubUrl?: string;
   demoUrl?: string;
@@ -255,10 +262,39 @@ export interface CustomGradient {
   css: string;
 }
 
+export interface HomepageShowcaseItem {
+  id: string;
+  title: string;
+  category: string;
+  status?: "Coming Soon" | "Upcoming" | "Completed";
+  date: string;
+  location?: string;
+  description: string;
+  image: string;
+  photoSettings?: PhotoFraming;
+}
+
+export interface HomepageNewsItem {
+  id: string;
+  title: string;
+  category: string;
+  publishedDate: string;
+  excerpt: string;
+  image: string;
+  imageAlt?: string;
+  author?: string;
+  publisher?: string;
+  readingTimeMinutes?: number;
+  linkUrl?: string;
+  photoSettings?: PhotoFraming;
+}
+
 export interface HomepageConfig {
   heroTitle: string;
+  heroTitleSize?: number;
   heroHighlight: string;
   heroSubtitle: string;
+  heroSubtitleSize?: number;
   heroCtaText: string;
   heroCtaLink: string;
   heroImages?: string[];
@@ -272,36 +308,52 @@ export interface HomepageConfig {
   };
   sectionOrder: string[];
   aboutPreviewTitle: string;
+  aboutPreviewTitleSize?: number;
   aboutPreviewTitleWords?: WordColor[];
   aboutPreviewKicker: string;
   aboutPreviewIcon?: string;
   aboutPreviewDesc: string;
+  aboutPreviewDescSize?: number;
   aboutPreviewCtaText: string;
   aboutPreviewCtaLink: string;
   aboutPreviewImage: string;
+  aboutPreviewImageSettings?: PhotoFraming;
   teamPreviewTitle?: string;
+  teamPreviewTitleSize?: number;
   teamPreviewTitleWords?: WordColor[];
   teamPreviewKicker?: string;
   teamPreviewIcon?: string;
   teamPreviewDesc?: string;
+  teamPreviewDescSize?: number;
+  teamPreviewCtaText?: string;
   committeePreviewTitle?: string;
+  committeePreviewTitleSize?: number;
   committeePreviewTitleWords?: WordColor[];
   committeePreviewKicker?: string;
   committeePreviewIcon?: string;
   committeePreviewCtaText?: string;
   committeePreviewDesc?: string;
+  committeePreviewDescSize?: number;
   eventsPreviewTitle?: string;
+  eventsPreviewTitleSize?: number;
   eventsPreviewTitleWords?: WordColor[];
   eventsPreviewKicker?: string;
   eventsPreviewIcon?: string;
   eventsPreviewCtaText?: string;
+  eventsPreviewCtaLink?: string;
   eventsPreviewDesc?: string;
+  eventsPreviewDescSize?: number;
+  eventsPreviewItems?: HomepageShowcaseItem[];
   newsPreviewTitle?: string;
+  newsPreviewTitleSize?: number;
   newsPreviewTitleWords?: WordColor[];
   newsPreviewKicker?: string;
   newsPreviewIcon?: string;
   newsPreviewCtaText?: string;
+  newsPreviewCtaLink?: string;
   newsPreviewDesc?: string;
+  newsPreviewDescSize?: number;
+  newsPreviewItems?: HomepageNewsItem[];
   customGradients?: CustomGradient[];
 }
 
@@ -321,6 +373,7 @@ export interface AboutContentConfig {
 }
 
 export interface AppDatabase {
+  revision?: number;
   users: AdminUser[];
   siteSettings: SiteSettings;
   theme: ThemeConfiguration;

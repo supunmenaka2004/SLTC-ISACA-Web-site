@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { UploadCloud, X, RefreshCw, CheckCircle, Image as ImageIcon } from "lucide-react";
+import { uploadImageFile } from "@/lib/mediaUpload";
 
 interface DirectImageUploadProps {
   value: string;
@@ -22,72 +23,26 @@ export default function DirectImageUpload({
 }: DirectImageUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  const [previewError, setPreviewError] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    setPreviewError(false);
+  }, [value]);
+
   const handleFileUpload = async (file: File) => {
     if (!file) return;
-
-    // Validate size (max 5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      setError("File exceeds 5MB limit. Please choose a smaller image.");
-      return;
-    }
-
-    // Validate type
-    const validTypes = ["image/jpeg", "image/png", "image/webp", "image/svg+xml", "image/x-icon"];
-    if (!validTypes.includes(file.type)) {
-      setError("Supported formats: JPG, PNG, WebP, SVG, ICO");
-      return;
-    }
-
     setError(null);
     setUploading(true);
 
     try {
-      // Read as base64 data url for the API
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        const base64Data = e.target?.result as string;
-        if (!base64Data) {
-          setError("Failed to read image file.");
-          setUploading(false);
-          return;
-        }
-
-        const res = await fetch("/api/admin/media", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            base64Data,
-            filename: file.name,
-            altText: file.name.replace(/\.[^/.]+$/, ""),
-            category,
-          }),
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          if (data.asset?.url) {
-            onChange(data.asset.url);
-          } else {
-            setError("Upload failed to return URL.");
-          }
-        } else {
-          const data = await res.json();
-          setError(data.error || "Upload failed");
-        }
-        setUploading(false);
-      };
-
-      reader.onerror = () => {
-        setError("Error reading file.");
-        setUploading(false);
-      };
-
-      reader.readAsDataURL(file);
-    } catch {
-      setError("Network error while uploading.");
+      const url = await uploadImageFile(file, category);
+      setPreviewError(false);
+      onChange(url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Network error while uploading.");
+    } finally {
       setUploading(false);
     }
   };
@@ -115,22 +70,24 @@ export default function DirectImageUpload({
         /* Image Preview State with Replace / Remove controls */
         <div className="relative group border border-slate-700/80 bg-[#060c18] rounded-xl p-3 flex items-center gap-4">
           <div className="w-20 h-20 rounded-lg overflow-hidden bg-slate-900 border border-slate-800 shrink-0 flex items-center justify-center relative">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={value}
-              alt="Preview"
-              className="w-full h-full object-cover"
-              onError={(e) => {
-                // fallback if broken
-                (e.target as HTMLElement).style.display = "none";
-              }}
-            />
+            {!previewError ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                key={value}
+                src={value}
+                alt="Preview"
+                className="w-full h-full object-cover"
+                onError={() => setPreviewError(true)}
+              />
+            ) : (
+              <ImageIcon className="w-6 h-6 text-slate-600" />
+            )}
           </div>
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5 text-emerald-400 text-xs font-semibold">
               <CheckCircle className="w-3.5 h-3.5" />
-              <span>Image Ready</span>
+              <span>{previewError ? "File Missing - Please Replace" : "Image Ready"}</span>
             </div>
             <p className="text-xs text-slate-400 font-mono truncate mt-0.5" title={value}>
               {value}
@@ -143,7 +100,7 @@ export default function DirectImageUpload({
                 className="px-2.5 py-1 text-xs rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <RefreshCw className={`w-3 h-3 ${uploading ? "animate-spin" : ""}`} />
-                <span>Replace</span>
+                <span>{uploading ? "Uploading..." : "Replace"}</span>
               </button>
               <button
                 type="button"
@@ -206,8 +163,10 @@ export default function DirectImageUpload({
         type="file"
         accept="image/jpeg,image/png,image/webp,image/svg+xml,image/x-icon"
         onChange={(e) => {
-          if (e.target.files && e.target.files[0]) {
-            handleFileUpload(e.target.files[0]);
+          const selectedFile = e.target.files?.[0];
+          e.target.value = "";
+          if (selectedFile) {
+            handleFileUpload(selectedFile);
           }
         }}
         className="hidden"
