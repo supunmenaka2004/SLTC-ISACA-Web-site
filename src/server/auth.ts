@@ -3,11 +3,13 @@ import { cookies } from "next/headers";
 import { AdminUser, AuditLog, UserRole } from "./db/schema";
 import { getDb, saveDb } from "./db";
 
-const SESSION_COOKIE_NAME = "sltc_isaca_admin_session";
+export const SESSION_COOKIE_NAME = "sltc_isaca_admin_session_v2";
+export const LEGACY_SESSION_COOKIE_NAME = "sltc_isaca_admin_session";
 const SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || "sltc_isaca_secure_super_secret_key_2026_entropy_token";
-const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
+export const SESSION_DURATION_MS = 1000 * 60 * 60 * 2; // 2 hours
 
 export interface SessionPayload {
+  v: number;
   userId: string;
   email: string;
   name: string;
@@ -56,7 +58,7 @@ export function verifySession(token: string): SessionPayload | null {
     }
 
     const payload = JSON.parse(Buffer.from(data, "base64url").toString("utf8")) as SessionPayload;
-    if (Date.now() > payload.exp) {
+    if (payload.v !== 2 || !payload.exp || Date.now() > payload.exp || payload.role !== "SUPER_ADMIN") {
       return null;
     }
 
@@ -79,6 +81,7 @@ export async function getSession(): Promise<SessionPayload | null> {
 }
 
 export function getSessionCookieAttributes(token: string) {
+  // Browser session cookie (omits maxAge/expires so closing browser ends session)
   return {
     name: SESSION_COOKIE_NAME,
     value: token,
@@ -86,7 +89,6 @@ export function getSessionCookieAttributes(token: string) {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax" as const,
     path: "/",
-    maxAge: SESSION_MAX_AGE_SECONDS,
   };
 }
 

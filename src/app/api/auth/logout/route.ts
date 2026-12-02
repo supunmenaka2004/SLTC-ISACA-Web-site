@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSession, getLogoutCookieAttributes, logAudit } from "@/server/auth";
+import { getSession, getLogoutCookieAttributes, LEGACY_SESSION_COOKIE_NAME, logAudit } from "@/server/auth";
 
 export async function POST() {
   try {
@@ -23,6 +23,7 @@ export async function POST() {
       path: cookieOpts.path,
       maxAge: cookieOpts.maxAge,
     });
+    response.cookies.delete(LEGACY_SESSION_COOKIE_NAME);
 
     return response;
   } catch (error) {

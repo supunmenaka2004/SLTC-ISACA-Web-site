@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 import { getDb, saveDb } from "@/server/db";
-import { verifyPassword, signSession, getSessionCookieAttributes, logAudit } from "@/server/auth";
+import {
+  verifyPassword,
+  signSession,
+  getSessionCookieAttributes,
+  logAudit,
+  SESSION_DURATION_MS,
+  LEGACY_SESSION_COOKIE_NAME,
+} from "@/server/auth";
 
 export async function POST(request: Request) {
   try {
@@ -36,11 +43,12 @@ export async function POST(request: Request) {
     await saveDb(db);
 
     const sessionPayload = {
+      v: 2,
       userId: user.id,
       email: user.email,
       name: user.name,
       role: user.role,
-      exp: Date.now() + 1000 * 60 * 60 * 24 * 7, // 7 days
+      exp: Date.now() + SESSION_DURATION_MS,
     };
 
     const token = signSession(sessionPayload);
@@ -69,8 +77,8 @@ export async function POST(request: Request) {
       secure: cookieOpts.secure,
       sameSite: cookieOpts.sameSite,
       path: cookieOpts.path,
-      maxAge: cookieOpts.maxAge,
     });
+    response.cookies.delete(LEGACY_SESSION_COOKIE_NAME);
 
     return response;
   } catch (error) {

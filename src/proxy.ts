@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const SESSION_COOKIE_NAME = "sltc_isaca_admin_session";
+const SESSION_COOKIE_NAME = "sltc_isaca_admin_session_v2";
+const LEGACY_SESSION_COOKIE_NAME = "sltc_isaca_admin_session";
 const SESSION_SECRET =
   process.env.ADMIN_SESSION_SECRET || "sltc_isaca_secure_super_secret_key_2026_entropy_token";
 
@@ -20,7 +21,7 @@ async function verifyTokenSignature(token: string): Promise<boolean> {
     const rawPayload = atob(base64 + pad);
     const payload = JSON.parse(rawPayload);
 
-    if (!payload.exp || Date.now() > payload.exp || payload.role !== "SUPER_ADMIN") {
+    if (payload.v !== 2 || !payload.exp || Date.now() > payload.exp || payload.role !== "SUPER_ADMIN") {
       return false;
     }
 
@@ -50,6 +51,7 @@ export async function proxy(request: NextRequest) {
   // Only protect /admin routes
   if (pathname.startsWith("/admin")) {
     const sessionCookie = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+    const legacyCookie = request.cookies.get(LEGACY_SESSION_COOKIE_NAME)?.value;
     const isLoginPage = pathname === "/admin/login";
 
     const isValid = sessionCookie ? await verifyTokenSignature(sessionCookie) : false;
@@ -57,25 +59,43 @@ export async function proxy(request: NextRequest) {
     // If on /admin/login but already logged in, redirect to /admin dashboard
     if (isLoginPage) {
       if (isValid) {
-        return NextResponse.redirect(new URL("/admin", request.url));
+        const res = NextResponse.redirect(new URL("/admin", request.url));
+        res.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+        return res;
       }
-      return NextResponse.next();
+      const res = NextResponse.next();
+      res.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+      if (legacyCookie) {
+        res.cookies.delete(LEGACY_SESSION_COOKIE_NAME);
+      }
+      return res;
     }
 
     // If accessing any protected /admin route without a valid session, redirect to /admin/login
     if (!isValid) {
       const loginUrl = new URL("/admin/login", request.url);
       const response = NextResponse.redirect(loginUrl);
+      response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
       if (sessionCookie) {
         response.cookies.delete(SESSION_COOKIE_NAME);
       }
+      if (legacyCookie) {
+        response.cookies.delete(LEGACY_SESSION_COOKIE_NAME);
+      }
       return response;
     }
+
+    const authedResponse = NextResponse.next();
+    authedResponse.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+    if (legacyCookie) {
+      authedResponse.cookies.delete(LEGACY_SESSION_COOKIE_NAME);
+    }
+    return authedResponse;
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin", "/admin/:path*"],
 };
