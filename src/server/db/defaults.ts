@@ -108,18 +108,23 @@ export const defaultHomepageConfig: HomepageConfig = {
 };
 
 export const defaultAboutConfig: AboutContentConfig = {
-  title: "About ISACA Student Group",
-  subtitle: "Empowering Students for a Secure Digital World",
-  mainIntro: "ISACA Student Group is an official student-led university organization operating within the School of Computing. Founded by technology enthusiasts, the club provides an open platform for students interested in cybersecurity, software engineering, systems auditing, and digital risk management.",
-  secondaryIntro: "Our initiatives include practical technical workshops, Capture The Flag (CTF) competitions, guest lectures from industry professionals, and research publications. We aim to bridge theoretical university coursework with practical industry applications.",
-  affiliationTitle: "University Affiliation",
+  title: "About Us – ISACA Student Group of SLTC",
+  subtitle: "Connecting Classroom Learning with Real-World Industry Practices",
+  mainIntro:
+    "The ISACA Student Group of SLTC is a student-led community established in July 2025, bringing together undergraduates interested in cybersecurity, IT governance, risk management, and information systems auditing.",
+  secondaryIntro:
+    "Affiliated with the ISACA Sri Lanka Chapter, we aim to help students connect what they learn in the classroom with real-world industry practices. Through workshops, CTF competitions such as ZER0-DAY, industry talks, and networking opportunities, we encourage students to explore new areas, develop practical skills, and learn from industry professionals.",
+  closingIntro:
+    "Whether you're interested in ethical hacking, information security, or IT governance, our community provides a space to learn, share ideas, collaborate, and grow together.",
+  affiliationTitle: "Chapter Affiliation & Focus",
   affiliationPoints: [
-    "Recognized Student Chapter under School of Computing",
-    "Guided by Senior Faculty Advisors",
-    "Aligned with Global Cyber Standards & Ethics",
+    "Affiliated with the ISACA Sri Lanka Chapter",
+    "Student-led community established in July 2025",
+    "Focused on Cybersecurity, IT Governance, Risk & IS Auditing",
+    "Workshops, ZER0-DAY CTF competitions & industry talks",
   ],
-  mission: "To empower students with cybersecurity knowledge, technical skills and opportunities for innovation through hands-on education, collaborative projects, and industry engagement.",
-  vision: "To cultivate the next generation of cybersecurity leaders, ethical technologists, and IT governance specialists dedicated to building resilient and trustworthy digital systems.",
+  mission: "To create a community where students can explore, learn, and grow in the fields of cybersecurity, IT governance, risk management, and information systems auditing. We aim to bridge the gap between academic knowledge and industry practices by providing hands-on experiences, learning opportunities, and connections with industry professionals.",
+  vision: "To become a leading student community that inspires the next generation of technology and cybersecurity professionals, empowering them with the knowledge, skills, and confidence to shape a safer, more secure, and trustworthy digital future.",
   values: [
     {
       title: "Knowledge",

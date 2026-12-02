@@ -362,6 +362,7 @@ export interface AboutContentConfig {
   subtitle: string;
   mainIntro: string;
   secondaryIntro: string;
+  closingIntro?: string;
   affiliationTitle: string;
   affiliationPoints: string[];
   mission: string;

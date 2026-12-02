@@ -204,6 +204,18 @@ export default function AboutUsManagement() {
             className="w-full bg-[#030712] border border-slate-700 rounded-lg p-3 text-xs text-white leading-relaxed focus:outline-none focus:border-cyan-400"
           />
         </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-slate-300 mb-1 font-mono uppercase">
+            Community Invitation / Closing Paragraph
+          </label>
+          <textarea
+            rows={3}
+            value={config.closingIntro || ""}
+            onChange={(e) => setConfig({ ...config, closingIntro: e.target.value })}
+            className="w-full bg-[#030712] border border-slate-700 rounded-lg p-3 text-xs text-white leading-relaxed focus:outline-none focus:border-cyan-400"
+          />
+        </div>
       </div>
 
       {/* Mission & Vision */}

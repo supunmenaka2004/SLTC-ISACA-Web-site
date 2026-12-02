@@ -19,7 +19,7 @@ export default function CyberNewsFeed() {
 
   useEffect(() => {
     return observePublicSiteData((data) => {
-      if (data?.news && data.news.length > 0) {
+      if (Array.isArray(data?.news)) {
         setArticlesList(data.news);
       }
       if (data?.newsCategories && data.newsCategories.length > 0) {
@@ -48,7 +48,7 @@ export default function CyberNewsFeed() {
 
   const showFeatured = activeCategory === "All News" && query.trim().length === 0;
   const listedArticles = matchingArticles.filter(
-    (article) => !showFeatured || article.id !== featuredArticle?.id,
+    (article) => !showFeatured || matchingArticles.length === 1 || article.id !== featuredArticle?.id,
   );
   const visibleArticles = listedArticles.slice(0, visibleCount);
 
@@ -92,23 +92,29 @@ export default function CyberNewsFeed() {
                 fill
                 priority={true}
                 sizes="(max-width: 1280px) 100vw, 1280px"
-                className="-z-20 object-cover transition-transform duration-700 group-hover:scale-[1.025]"
+                className="-z-20 object-cover brightness-[0.55] contrast-[1.06] transition-transform duration-700 group-hover:scale-[1.025]"
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-0 -z-10 bg-gradient-to-t from-[var(--bg-main)]/95 via-[var(--bg-main)]/65 to-[var(--bg-main)]/10"
+                className="absolute inset-0 -z-10 bg-gradient-to-t from-[#030712] via-[#030712]/82 to-[#030712]/30"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 -z-10 bg-gradient-to-r from-[#030712]/80 via-[#030712]/40 to-transparent"
               />
               <div className="mt-auto w-full max-w-4xl p-6 sm:p-10 lg:p-12">
-                <div className="mb-3.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] font-semibold uppercase tracking-[0.16em] sm:text-[11px]">
-                  <span className="border border-[var(--cyan-accent)]/40 bg-[var(--cyan-accent)]/10 px-2.5 py-1.5 text-[var(--cyan-accent)] rounded-xs">
+                <div className="mb-3.5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[10px] font-semibold uppercase tracking-[0.16em] sm:text-[11px]">
+                  <span className="border border-cyan-400/50 bg-[#030712]/85 px-2.5 py-1.5 text-cyan-300 rounded-xs backdrop-blur-md shadow-sm">
                     {featuredArticle.category}
                   </span>
-                  <span className="text-[var(--text-slate)]">{featuredArticle.publishedDate}</span>
+                  <span className="px-2.5 py-1.5 rounded-xs bg-[#030712]/80 border border-white/10 text-slate-200 backdrop-blur-md">
+                    {featuredArticle.publishedDate}
+                  </span>
                 </div>
-                <h2 className="max-w-4xl text-2xl sm:text-3xl lg:text-4xl xl:text-[2.65rem] font-bold leading-[1.15] tracking-[-0.04em] text-white">
+                <h2 className="max-w-4xl text-2xl sm:text-3xl lg:text-4xl xl:text-[2.65rem] font-bold leading-[1.15] tracking-[-0.04em] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
                   {featuredArticle.title}
                 </h2>
-                <p className="mt-3.5 line-clamp-2 max-w-3xl text-sm leading-6 text-[var(--text-slate)] sm:text-base sm:leading-7">
+                <p className="mt-3.5 line-clamp-2 max-w-3xl text-sm leading-6 text-slate-200 sm:text-base sm:leading-7 drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
                   {featuredArticle.excerpt}
                 </p>
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
