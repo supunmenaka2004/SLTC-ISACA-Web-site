@@ -30,6 +30,7 @@ export interface SiteSettings {
   address: string;
   googleSheetsWebhookUrl?: string;
   socials: {
+    facebook?: string;
     linkedin?: string;
     github?: string;
     youtube?: string;

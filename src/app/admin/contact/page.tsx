@@ -402,9 +402,26 @@ export default function ContactManagementPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
+                <label className="block text-xs font-mono text-slate-300 mb-1">Facebook Page</label>
+                <input
+                  type="url"
+                  placeholder="https://facebook.com/..."
+                  value={settings.socials.facebook || ""}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      socials: { ...settings.socials, facebook: e.target.value },
+                    })
+                  }
+                  className="w-full bg-[#030712] border border-slate-700 rounded-lg p-2 text-xs text-white"
+                />
+              </div>
+
+              <div>
                 <label className="block text-xs font-mono text-slate-300 mb-1">LinkedIn Profile / Page</label>
                 <input
                   type="url"
+                  placeholder="https://linkedin.com/..."
                   value={settings.socials.linkedin || ""}
                   onChange={(e) =>
                     setSettings({

@@ -332,9 +332,21 @@ export default function SiteSettingsPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
+            <label className="block text-xs font-semibold text-slate-300 mb-1 font-mono uppercase">Facebook Page URL</label>
+            <input
+              type="text"
+              placeholder="https://facebook.com/..."
+              value={settings.socials.facebook || ""}
+              onChange={(e) => setSettings({ ...settings, socials: { ...settings.socials, facebook: e.target.value } })}
+              className="w-full bg-[#030712] border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
+            />
+          </div>
+
+          <div>
             <label className="block text-xs font-semibold text-slate-300 mb-1 font-mono uppercase">LinkedIn Page URL</label>
             <input
               type="text"
+              placeholder="https://linkedin.com/..."
               value={settings.socials.linkedin || ""}
               onChange={(e) => setSettings({ ...settings, socials: { ...settings.socials, linkedin: e.target.value } })}
               className="w-full bg-[#030712] border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
