@@ -22,11 +22,10 @@ export default function TeamMemberCard({ member }: { member: TeamMember }) {
 
   return (
     <motion.div
-      variants={{
-        hidden: { opacity: 0, y: 20 },
-        visible: { opacity: 1, y: 0 },
-      }}
-      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
       className="relative w-full aspect-[4/5] rounded-md overflow-hidden border border-slate-700/70 hover:border-cyan-500/50 shadow-lg hover:shadow-xl hover:shadow-black/40 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 cursor-pointer bg-[#080e1c] group"
     >
       {/* Full Card Background Photo */}
