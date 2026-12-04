@@ -223,50 +223,6 @@ export default function CyberNewsFeed() {
           )}
         </section>
 
-        {/* Human Editorial Callout: Student Research & Advisory Desk */}
-        <section
-          className="mt-20 rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-[#091122] via-[#060c18] to-[#040812] p-8 sm:p-12 shadow-2xl relative overflow-hidden"
-          aria-label="Contribute research to ISACA editorial desk"
-        >
-          {/* Subtle Ambient Corner Glow */}
-          <div className="absolute top-0 right-0 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
-            <div className="max-w-2xl">
-              <div className="mb-3 inline-flex items-center gap-2 px-3 py-1 rounded-xs bg-cyan-950/80 border border-cyan-500/40 text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-300">
-                <Sparkles className="h-3.5 w-3.5 text-cyan-400" />
-                <span>Call For Academic Submissions</span>
-              </div>
-              <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-white leading-snug">
-                Publish Your Security Research With <span className="text-[var(--cyan-accent)]">ISACA</span>
-              </h3>
-              <p className="mt-3 text-sm sm:text-base leading-relaxed text-slate-300 font-normal">
-                Are you an SLTC student researching cloud misconfigurations, zero-day threat telemetry, or cryptographic algorithms? Submit your research manuscripts or threat advisories to our student editorial review panel for publication.
-              </p>
-              <div className="mt-4 flex items-center gap-2 text-xs text-slate-400">
-                <ShieldCheck className="h-4 w-4 text-cyan-400 shrink-0" />
-                <span>Reviewed and edited by the SLTC ISACA Student Group Academic Editorial Board</span>
-              </div>
-            </div>
-
-            <div className="shrink-0 flex flex-col sm:flex-row gap-3.5">
-              <Link
-                href="/contact"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md bg-[var(--cyan-accent)] text-[#030712] font-bold text-xs uppercase tracking-[0.14em] transition-all hover:bg-white shadow-[0_0_20px_rgba(0,240,255,0.25)]"
-              >
-                <span>Submit Research</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/about-us"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md border border-white/15 bg-white/5 text-slate-200 font-semibold text-xs uppercase tracking-[0.14em] transition-colors hover:bg-white/10 hover:text-white"
-              >
-                <span>About Editorial Desk</span>
-              </Link>
-            </div>
-          </div>
-        </section>
-
       </div>
     </div>
   );
